@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma";
 import { SubmitCareerTestInput } from "./career.schema";
+import { CAREER_MAX_SUGGESTIONS, CAREER_SCORE_TOLERANCE } from "../../config/constants";
 
 // 🔹 İş Veritabanı
 const jobDatabase: Record<string, string[]> = {
@@ -40,7 +41,7 @@ export const processCareerTest = async (userId: number, input: SubmitCareerTestI
 
     // 3. Alternatif işler (Puan toleransı - Delta)
     let alternativeJobs: string[] = [];
-    const THRESHOLD = 2; 
+    const THRESHOLD = CAREER_SCORE_TOLERANCE;
 
     if (second.score - third.score <= THRESHOLD) {
       const altKey = `${first.type}_${third.type}`;
@@ -73,7 +74,7 @@ export const processCareerTest = async (userId: number, input: SubmitCareerTestI
       where: { user_id: userId }
     });
 
-    const allSuggestedJobs = [...coreJobs, ...alternativeJobs].slice(0, 6);
+    const allSuggestedJobs = [...coreJobs, ...alternativeJobs].slice(0, CAREER_MAX_SUGGESTIONS);
 
     await tx.user_Career_Suggestion.createMany({
       data: allSuggestedJobs.map((job) => ({
@@ -88,19 +89,4 @@ export const processCareerTest = async (userId: number, input: SubmitCareerTestI
       alternatives: alternativeJobs
     };
   });
-};
-
-// 🔹 TEST MODÜLÜ (Doğrulama için)
-export const runCareerTestSimulation = async () => {
-  console.log("🚀 Kariyer Testi Mantık Simülasyonu Çalışıyor...");
-  const mockInput = {
-    realistic: 10, investigative: 9, artistic: 2, 
-    social: 3, enterprising: 5, conventional: 1
-  };
-  
-  const scores = Object.entries(mockInput).map(([type, score]) => ({ type, score }));
-  scores.sort((a, b) => b.score - a.score);
-  
-  console.log("-> Sıralanan Puanlar:", scores.slice(0, 3));
-  console.log("-> Tespit Edilen Anahtar:", `${scores[0].type}_${scores[1].type}`);
 };

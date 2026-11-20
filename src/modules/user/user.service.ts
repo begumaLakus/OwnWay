@@ -1,5 +1,6 @@
 import * as repo from "./user.repository";
 import { AppError } from "../../utils/AppError";
+import { updateProfileSchema, testScoresSchema } from "./user.schema";
 
 /**
  * 🔹 KULLANICI PROFİLİNİ GETİRME SERVİSİ
@@ -33,12 +34,9 @@ export const updateProfileService = async (userId: any, profileData: any) => {
     throw new AppError("Geçersiz kullanıcı kimliği.", 400);
   }
 
-  // İş mantığı kontrolü
-  if (!profileData.first_name || !profileData.last_name) {
-    throw new AppError("Ad ve soyad alanları boş bırakılamaz.", 400);
-  }
+  const data = updateProfileSchema.parse(profileData);
 
-  return await repo.updateProfile(numericUserId, profileData);
+  return await repo.updateProfile(numericUserId, data);
 };
 
 /**
@@ -52,14 +50,14 @@ export const saveTestScoreService = async (userId: any, scores: any) => {
     throw new AppError("Geçersiz kullanıcı kimliği.", 400);
   }
 
-  // Frontend'den doğrudan culture_w, nature_w, social_w, modern_w formatında geliyor.
-  // Değerler 0-100 arasında normalize edilmiş tam sayılar olarak bekleniyor.
-  const formattedScores = {
-    culture_w: scores.culture_w ?? scores.culture ?? 0,
-    nature_w: scores.nature_w ?? scores.nature ?? 0,
-    social_w: scores.social_w ?? scores.social ?? 0,
-    modern_w: scores.modern_w ?? scores.modern ?? 0,
-  };
+  // Frontend culture_w/nature_w/social_w/modern_w (0-100) gönderir; eski
+  // culture/nature/social/modern anahtarları da kabul edilir. Eksik/geçersiz değer → 400.
+  const formattedScores = testScoresSchema.parse({
+    culture_w: scores?.culture_w ?? scores?.culture,
+    nature_w: scores?.nature_w ?? scores?.nature,
+    social_w: scores?.social_w ?? scores?.social,
+    modern_w: scores?.modern_w ?? scores?.modern,
+  });
 
   return await repo.saveTestScores(numericUserId, formattedScores);
 };

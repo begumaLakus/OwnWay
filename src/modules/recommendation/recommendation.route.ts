@@ -5,7 +5,6 @@
 
 import { FastifyInstance } from 'fastify';
 import { RecommendationController } from './recommendation.controller';
-// Melike'nin yazdığı orijinal middleware'i import ediyoruz
 import { authenticate } from '../auth/auth.middleware';
 
 const controller = new RecommendationController();

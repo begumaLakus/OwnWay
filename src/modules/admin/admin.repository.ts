@@ -2,31 +2,26 @@ import { prisma } from "../../config/prisma";
 
 // ─── KULLANICILAR ──────────────────────────────────────────
 
-// @ts-ignore
 export const getAllUsers = async () =>
-  prisma.user.findMany({ include: { profile: true }, orderBy: { id: "asc" } });
+  prisma.user.findMany({
+    select: { id: true, email: true, role: true, profile: true },
+    orderBy: { id: "asc" },
+  });
 
-// @ts-ignore
 export const deleteUserById = async (userId: number) =>
   prisma.user.delete({ where: { id: userId } });
 
-// @ts-ignore
 export const updateUserRole = async (userId: number, role: string) =>
   prisma.user.update({ where: { id: userId }, data: { role } });
 
 // ─── DASHBOARD ─────────────────────────────────────────────
 
 export const getDashboardStats = async () => {
-  // @ts-ignore
   const [totalUsers, totalCities, totalUniversities, totalDepartments] =
     await Promise.all([
-      // @ts-ignore
       prisma.user.count(),
-      // @ts-ignore
       prisma.city.count(),
-      // @ts-ignore
       prisma.university.count(),
-      // @ts-ignore
       prisma.department.count(),
     ]);
   return { totalUsers, totalCities, totalUniversities, totalDepartments };
@@ -34,7 +29,6 @@ export const getDashboardStats = async () => {
 
 // ─── ŞEHİRLER ─────────────────────────────────────────────
 
-// @ts-ignore
 export const getAllCities = async () =>
   prisma.city.findMany({
     include: { universities: { include: { departments: true } } },
@@ -49,7 +43,6 @@ export const createCity = async (data: {
   modern_score: number;
   total_cost_index: number;
 }) =>
-  // @ts-ignore
   prisma.city.create({ data });
 
 export const updateCity = async (
@@ -63,10 +56,8 @@ export const updateCity = async (
     total_cost_index?: number;
   }
 ) =>
-  // @ts-ignore
   prisma.city.update({ where: { id: cityId }, data });
 
-// @ts-ignore
 export const deleteCityById = async (cityId: number) =>
   prisma.city.delete({ where: { id: cityId } });
 
@@ -79,7 +70,6 @@ export const createUniversity = async (data: {
   has_campus: boolean;
   campus_count: number;
 }) =>
-  // @ts-ignore
   prisma.university.create({ data });
 
 export const updateUniversity = async (
@@ -92,10 +82,8 @@ export const updateUniversity = async (
     campus_count?: number;
   }
 ) =>
-  // @ts-ignore
   prisma.university.update({ where: { id: uniId }, data });
 
-// @ts-ignore
 export const deleteUniversityById = async (uniId: number) =>
   prisma.university.delete({ where: { id: uniId } });
 
@@ -111,7 +99,6 @@ export const createDepartment = async (data: {
   female_student_count?: number;
   male_student_count?: number;
 }) =>
-  // @ts-ignore
   prisma.department.create({ data });
 
 export const updateDepartment = async (
@@ -127,9 +114,7 @@ export const updateDepartment = async (
     male_student_count?: number;
   }
 ) =>
-  // @ts-ignore
   prisma.department.update({ where: { id: deptId }, data });
 
-// @ts-ignore
 export const deleteDepartmentById = async (deptId: number) =>
   prisma.department.delete({ where: { id: deptId } });

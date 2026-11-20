@@ -1,17 +1,16 @@
-import { FastifyReply, FastifyRequest } from "fastify";
 import { AppError } from "../../utils/AppError";
+import { ROLES, normalizeRole } from "../../utils/roles";
 
-export const adminOnly = async (request: any, reply: FastifyReply) => {
-  // 🔹 KRİTİK KONTROL: 
-  // authMiddleware (authenticate) request.user'ı doldurur.
-  // Ancak token oluşturulurken (login'de) içine 'role' koyduğumuzdan emin olmalıyız.
-  
+/**
+ * authenticate'ten SONRA çalışır: request.user.role orada DB'deki güncel rolle
+ * ezilmiştir, bu yüzden yetkisi alınan admin eski token'la giremez.
+ */
+export const adminOnly = async (request: any) => {
   if (!request.user) {
     throw new AppError("Kullanıcı bilgisi bulunamadı. Lütfen tekrar giriş yapın.", 401);
   }
 
-  // Şemadaki rol isimlendirmesiyle (ADMIN, student vb.) tam eşleşme kontrolü
-  if (request.user.role !== "ADMIN") {
+  if (normalizeRole(request.user.role) !== ROLES.ADMIN) {
     throw new AppError("Bu alana erişim yetkiniz yok. Sadece Adminler girebilir.", 403);
   }
 };

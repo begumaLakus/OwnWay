@@ -11,7 +11,7 @@ model User {
   id                 Int                      @id @default(autoincrement())
   email              String                   @unique @db.VarChar(255)
   password_hash      String                   @db.VarChar(255)
-  role               String?                  @default("USER") @db.VarChar(20)
+  role               String?                  @default("STUDENT") @db.VarChar(50)
   career_suggestions User_Career_Suggestion[]
   matched_cities     User_Matched_City[]
   profile            User_Profile?
@@ -26,7 +26,7 @@ model User_Profile {
   last_name        String?   @db.VarChar(100)
   current_location String?   @db.VarChar(100)
   high_school      String?   @db.VarChar(255)
-  dept_type        String?   @db.VarChar(10)
+  dept_type        String?   @db.VarChar(100)
   financial_status String?   @db.VarChar(50)
   created_at       DateTime? @default(now()) @db.Timestamp(6)
   personality_type String?   @db.VarChar(100)
@@ -52,6 +52,7 @@ model User_Career_Suggestion {
   occupation_name String @db.VarChar(255)
   user            User?  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@index([user_id])
   @@map("user_career_suggestions")
 }
 
@@ -63,6 +64,9 @@ model User_Matched_City {
   city        City? @relation(fields: [city_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_city")
   user        User? @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_user")
 
+  @@unique([user_id, match_order])
+  @@index([user_id])
+  @@index([city_id])
   @@map("user_matched_cities")
 }
 
@@ -91,6 +95,7 @@ model University {
   departments  Department[]
   city         City?        @relation(fields: [city_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@index([city_id])
   @@map("universities")
 }
 
@@ -106,6 +111,7 @@ model Department {
   male_student_count   Int?
   university           University? @relation(fields: [uni_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@index([uni_id])
   @@map("departments")
 }
 

@@ -1,14 +1,19 @@
 import { prisma } from "../../config/prisma";
+import { normalizeTestScores } from "../../utils/scores";
+import type { UpdateProfileInput, TestScoresInput } from "./user.schema";
 
 /**
  * 🔹 Kullanıcıyı ve ilişkili olduğu tüm tabloları tek seferde çeker.
  * Şema isimlendirmelerine (profile, test_scores vb.) göre düzeltildi.
  */
 export const getUserWithProfile = async (userId: number) => {
-  // @ts-ignore: Prisma client 'users' olarak üretiyor, runtime'da çalışıyor
   return await prisma.user.findUnique({
     where: { id: userId },
-    include: {
+    // password_hash'i asla döndürme: include yerine açık select
+    select: {
+      id: true,
+      email: true,
+      role: true,
       profile: true,
       test_scores: true,
       career_suggestions: true,
@@ -26,8 +31,7 @@ export const getUserWithProfile = async (userId: number) => {
  * 🔹 Kullanıcının profil bilgilerini güncellemek için.
  * Model adı 'User_Profile' ama prisma client'ta 'user_Profile' veya 'user_profile' olur.
  */
-export const updateProfile = async (userId: number, profileData: any) => {
-  // @ts-ignore: Model ismi büyük/küçük harf çakışmasını önlemek için
+export const updateProfile = async (userId: number, profileData: UpdateProfileInput) => {
   return await prisma.user_Profile.update({
     where: { user_id: userId },
     data: {
@@ -45,18 +49,10 @@ export const updateProfile = async (userId: number, profileData: any) => {
 /**
  * 🔹 Test sonuçlarını kaydetmek veya güncellemek için.
  */
-export const saveTestScores = async (userId: number, scores: any) => {
-  // Frontend'den gelen 0-100 puanları 0-1 ağırlığa dönüştürüyoruz.
-  // Şehir skorları 0-5 ölçeğinde olduğu için recommendation hesaplaması
-  // bu ağırlıkları * 5 yaparak ölçeklendiriyor.
-  const normalizedScores = {
-    culture_w: (scores.culture_w ?? 0) / 100,
-    nature_w:  (scores.nature_w  ?? 0) / 100,
-    social_w:  (scores.social_w  ?? 0) / 100,
-    modern_w:  (scores.modern_w  ?? 0) / 100,
-  };
+export const saveTestScores = async (userId: number, scores: TestScoresInput) => {
+  // 0-100 puanlar tek yardımcıyla 0-1 ağırlığa çevrilir (utils/scores).
+  const normalizedScores = normalizeTestScores(scores);
 
-  // @ts-ignore: Model ismi büyük/küçük harf çakışmasını önlemek için
   return await prisma.user_Test_Score.upsert({
     where: { user_id: userId },
     update: normalizedScores,

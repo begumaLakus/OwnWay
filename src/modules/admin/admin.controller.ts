@@ -15,6 +15,17 @@ import {
   updateDepartmentService,
   deleteDepartmentService,
 } from "./admin.service";
+import {
+  createCitySchema,
+  updateCitySchema,
+  createUniversitySchema,
+  updateUniversitySchema,
+  createDepartmentSchema,
+  updateDepartmentSchema,
+  nonEmptyUpdate,
+  roleSchema,
+} from "./admin.schema";
+import { parseIdParam } from "../../utils/params";
 
 // ─── KULLANICILAR ──────────────────────────────────────────
 
@@ -23,22 +34,16 @@ export const getUsersHandler = async (_req: FastifyRequest, _rep: FastifyReply) 
   return { success: true, data: users };
 };
 
-export const deleteUserHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz kullanıcı ID!" });
-  await deleteUserByAdmin(numericId);
+export const deleteUserHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "kullanıcı");
+  await deleteUserByAdmin(id, request.user.id);
   return { success: true, message: "Kullanıcı silindi." };
 };
 
-export const updateUserRoleHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const { role } = request.body as any;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz kullanıcı ID!" });
-  const updated = await updateUserRoleService(numericId, role);
+export const updateUserRoleHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "kullanıcı");
+  const { role } = roleSchema.parse(request.body);
+  const updated = await updateUserRoleService(id, role, request.user.id);
   return { success: true, data: updated };
 };
 
@@ -57,74 +62,59 @@ export const getCitiesHandler = async (_req: FastifyRequest, _rep: FastifyReply)
 };
 
 export const createCityHandler = async (request: any, reply: FastifyReply) => {
-  const city = await createCityService(request.body);
+  const city = await createCityService(createCitySchema.parse(request.body));
   return reply.status(201).send({ success: true, data: city });
 };
 
-export const updateCityHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz şehir ID!" });
-  const city = await updateCityService(numericId, request.body);
+export const updateCityHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "şehir");
+  const body = nonEmptyUpdate(updateCitySchema).parse(request.body);
+  const city = await updateCityService(id, body);
   return { success: true, data: city };
 };
 
-export const deleteCityHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz şehir ID!" });
-  await deleteCityService(numericId);
+export const deleteCityHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "şehir");
+  await deleteCityService(id);
   return { success: true, message: "Şehir ve bağlı veriler silindi." };
 };
 
 // ─── ÜNİVERSİTELER ────────────────────────────────────────
 
 export const createUniversityHandler = async (request: any, reply: FastifyReply) => {
-  const uni = await createUniversityService(request.body);
+  const uni = await createUniversityService(createUniversitySchema.parse(request.body));
   return reply.status(201).send({ success: true, data: uni });
 };
 
-export const updateUniversityHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz üniversite ID!" });
-  const uni = await updateUniversityService(numericId, request.body);
+export const updateUniversityHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "üniversite");
+  const body = nonEmptyUpdate(updateUniversitySchema).parse(request.body);
+  const uni = await updateUniversityService(id, body);
   return { success: true, data: uni };
 };
 
-export const deleteUniversityHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz üniversite ID!" });
-  await deleteUniversityService(numericId);
+export const deleteUniversityHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "üniversite");
+  await deleteUniversityService(id);
   return { success: true, message: "Üniversite ve bölümleri silindi." };
 };
 
 // ─── BÖLÜMLER ─────────────────────────────────────────────
 
 export const createDepartmentHandler = async (request: any, reply: FastifyReply) => {
-  const dept = await createDepartmentService(request.body);
+  const dept = await createDepartmentService(createDepartmentSchema.parse(request.body));
   return reply.status(201).send({ success: true, data: dept });
 };
 
-export const updateDepartmentHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz bölüm ID!" });
-  const dept = await updateDepartmentService(numericId, request.body);
+export const updateDepartmentHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "bölüm");
+  const body = nonEmptyUpdate(updateDepartmentSchema).parse(request.body);
+  const dept = await updateDepartmentService(id, body);
   return { success: true, data: dept };
 };
 
-export const deleteDepartmentHandler = async (request: any, reply: FastifyReply) => {
-  const { id } = request.params;
-  const numericId = parseInt(id, 10);
-  if (isNaN(numericId))
-    return reply.status(400).send({ success: false, message: "Geçersiz bölüm ID!" });
-  await deleteDepartmentService(numericId);
+export const deleteDepartmentHandler = async (request: any, _reply: FastifyReply) => {
+  const id = parseIdParam(request.params.id, "bölüm");
+  await deleteDepartmentService(id);
   return { success: true, message: "Bölüm silindi." };
 };

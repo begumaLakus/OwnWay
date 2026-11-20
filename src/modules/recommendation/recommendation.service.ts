@@ -1,28 +1,39 @@
+import { AppError } from "../../utils/AppError";
 import { prisma } from '../../config/prisma';
 import { RecommendationEngine } from './recommendation.logic';
+import {
+  DEPARTMENT_QUERY_LIMIT,
+  MATCHED_CITIES_SAVED,
+  RECOMMENDATION_TOP_CITIES,
+  SEARCH_RESULT_LIMIT,
+} from '../../config/constants';
 
 const engine = new RecommendationEngine();
+
+const departmentWithCity = {
+  university: {
+    include: { city: true },
+  },
+} as const;
 
 export class RecommendationService {
   async getPersonalizedSuggestions(userId: any) {
     const numericUserId = Number(userId);
 
-    if (isNaN(numericUserId)) {
-      throw new Error("Geçersiz kullanıcı kimliği.");
+    if (!Number.isInteger(numericUserId)) {
+      throw new AppError("Geçersiz kullanıcı kimliği.", 400);
     }
 
-    // @ts-ignore: Prisma client model ismi camelCase çoğul üretiyor ama runtime'da çalışıyor
     const profile = await prisma.user_Profile.findUnique({
       where: { user_id: numericUserId }
     });
 
-    // @ts-ignore
     const testScores = await prisma.user_Test_Score.findUnique({
       where: { user_id: numericUserId }
     });
 
     if (!profile) {
-      throw new Error("Profil bulunamadı. Lütfen önce profilinizi tamamlayın.");
+      throw new AppError("Profil bulunamadı. Lütfen önce profilinizi tamamlayın.", 400);
     }
 
     // Test puanı yoksa nötr değerlerle devam et
@@ -31,13 +42,11 @@ export class RecommendationService {
     };
 
     // Kariyer önerisi opsiyonel — varsa o mesleğe göre filtrele, yoksa tüm departmanları al
-    // @ts-ignore
     const careerSuggestion = await prisma.user_Career_Suggestion.findFirst({
       where: { user_id: numericUserId },
       orderBy: { id: 'desc' }
     });
 
-    // @ts-ignore
     let matchedDepartments = await prisma.department.findMany({
       where: careerSuggestion?.occupation_name
         ? {
@@ -47,25 +56,18 @@ export class RecommendationService {
             },
           }
         : {}, // Kariyer önerisi yoksa tüm departmanları değerlendir
-      include: {
-        university: {
-          include: { city: true }
-        }
-      },
-      take: 200, // Çok fazla DB yükü oluşturmaması için limit
+      include: departmentWithCity,
+      orderBy: { id: 'asc' },
+      take: DEPARTMENT_QUERY_LIMIT, // Çok fazla DB yükü oluşturmaması için limit
     });
 
     // ── FALLBACK: Eğer meslek ismiyle tam eşleşen bölüm bulunamazsa (Örn: "Avukat" yerine "Hukuk" olması gibi),
     // ── boş liste döndürmek yerine tüm bölümleri değerlendir.
     if (matchedDepartments.length === 0 && careerSuggestion) {
-      // @ts-ignore
       matchedDepartments = await prisma.department.findMany({
-        include: {
-          university: {
-            include: { city: true }
-          }
-        },
-        take: 200,
+        include: departmentWithCity,
+        orderBy: { id: 'asc' },
+        take: DEPARTMENT_QUERY_LIMIT,
       });
     }
 
@@ -73,58 +75,42 @@ export class RecommendationService {
       return [];
     }
 
-    // Tüm departmanlar için skor hesapla
+    // Tüm departmanlar için skor hesapla (şehri/üniversitesi eksik olanlar atlanır)
     const allResults = engine.calculate(profile, scores, matchedDepartments);
 
-    // ── DÜZELTME: Şehir bazında tekilleştirme ──────────────────────────────
-    // Aynı şehirin birden fazla departmanı top 10'u doldurunca diğer şehirler
-    // görünmüyordu. Çözüm: önce her şehir için en iyi skoru bul, sonra
-    // şehirleri kendi aralarında sırala.
-    const cityBestMap = new Map<string, any>();
+    // ── Şehir bazında tekilleştirme (anahtar: city.id) ─────────────────────
+    // Aynı şehirin birden fazla departmanı listeyi doldurmasın: her şehir için
+    // en iyi skoru bul, sonra şehirleri kendi aralarında sırala.
+    const cityBestMap = new Map<number, (typeof allResults)[number]>();
     for (const result of allResults) {
-      const existing = cityBestMap.get(result.city_name);
+      const existing = cityBestMap.get(result.city_id);
       if (!existing || result.match_score > existing.match_score) {
-        cityBestMap.set(result.city_name, result);
+        cityBestMap.set(result.city_id, result);
       }
     }
 
-    // Şehirleri skorlarına göre sırala, top 10 al
-    const results = Array.from(cityBestMap.values())
-      .sort((a: any, b: any) => b.match_score - a.match_score)
-      .slice(0, 10);
-    // ───────────────────────────────────────────────────────────────────────
+    const ranked = Array.from(cityBestMap.values())
+      .sort((a, b) => b.match_score - a.match_score || a.city_id - b.city_id)
+      .slice(0, RECOMMENDATION_TOP_CITIES);
 
-    // ─── Sonuçları User_Matched_City tablosuna kaydet ───
-    // @ts-ignore
-    await prisma.user_Matched_City.deleteMany({
-      where: { user_id: numericUserId }
-    });
+    // ─── Sonuçları User_Matched_City tablosuna kaydet (tek işlemde: yarım yazma/yarış olmasın) ───
+    // ranked zaten şehir başına tek kayıt içerir.
+    await prisma.$transaction([
+      prisma.user_Matched_City.deleteMany({ where: { user_id: numericUserId } }),
+      prisma.user_Matched_City.createMany({
+        data: ranked.slice(0, MATCHED_CITIES_SAVED).map((r, index) => ({
+          user_id: numericUserId,
+          city_id: r.city_id,
+          match_order: index + 1,
+        })),
+      }),
+    ]);
 
-    const seenCityIds = new Set<number>();
-    let order = 1;
-    for (const result of results) {
-      const dept = matchedDepartments.find((d: any) => d.id === result.dept_id);
-      const cityId = dept?.university?.city?.id;
-      if (cityId && !seenCityIds.has(cityId)) {
-        seenCityIds.add(cityId);
-        // @ts-ignore
-        await prisma.user_Matched_City.create({
-          data: {
-            user_id: numericUserId,
-            city_id: cityId,
-            match_order: order++,
-          },
-        });
-        if (order > 3) break;
-      }
-    }
-
-    return results;
+    // Dahili city_id istemciye dönmez (yanıt şekli korunur).
+    return ranked.map(({ city_id: _cityId, ...rest }) => rest);
   }
 
-  // searchByDepartment için eksik olan fonksiyonu da ekleyelim
-  async searchSuggestions(userId: number, query: string) {
-    // @ts-ignore
+  async searchSuggestions(query: string) {
     return await prisma.department.findMany({
       where: {
         dept_name: {
@@ -132,14 +118,24 @@ export class RecommendationService {
           mode: 'insensitive'
         }
       },
-      include: {
+      select: {
+        id: true,
+        dept_name: true,
+        language: true,
+        quota: true,
+        base_score: true,
+        base_rank: true,
         university: {
-          include: {
-            city: true
-          }
-        }
+          select: {
+            id: true,
+            uni_name: true,
+            uni_type: true,
+            city: { select: { id: true, city_name: true } },
+          },
+        },
       },
-      take: 20
+      orderBy: [{ dept_name: 'asc' }, { id: 'asc' }],
+      take: SEARCH_RESULT_LIMIT,
     });
   }
 }

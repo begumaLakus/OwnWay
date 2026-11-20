@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { submitTestHandler, submitCareerHandler } from "./test.controller";
+import { CAREER_MAX_OCCUPATIONS, OCCUPATION_NAME_MAX_LENGTH } from "../../config/constants";
 
 export default async function testRoutes(fastify: FastifyInstance) {
   fastify.post(
@@ -32,8 +33,9 @@ export default async function testRoutes(fastify: FastifyInstance) {
           properties: {
             occupations: {
               type: 'array',
-              items: { type: 'string' },
-              maxItems: 10,
+              items: { type: 'string', minLength: 1, maxLength: OCCUPATION_NAME_MAX_LENGTH },
+              minItems: 1,
+              maxItems: CAREER_MAX_OCCUPATIONS,
             },
           },
         },

@@ -1,8 +1,9 @@
+/**
+ * Tablo satır sayılarını yazdırır (salt okunur). Çalıştırmak için: node scripts/count-tables.mjs
+ */
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
-
-console.log('=== BAĞLANTI ===');
-console.log('DATABASE_URL:', process.env.DATABASE_URL);
 
 const deptCount = await prisma.department.count();
 const uniCount = await prisma.university.count();

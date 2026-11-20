@@ -2,6 +2,7 @@ import * as repo from "./university.repository";
 import { AppError } from "../../utils/AppError";
 
 export const getCityDiscoveryService = async (cityName: string) => {
+  if (!cityName) throw new AppError("Lütfen geçerli bir şehir ismi belirtin.", 400);
   const cityData = await repo.getCityDiscoveryData(cityName);
 
   if (!cityData) {

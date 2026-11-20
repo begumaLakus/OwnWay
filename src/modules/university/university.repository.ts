@@ -1,7 +1,7 @@
 import { prisma } from "../../config/prisma";
+import { UNIVERSITY_DEPARTMENTS_LIMIT } from "../../config/constants";
 
 export const getCityDiscoveryData = async (cityName: string) => {
-  // @ts-ignore: Prisma client 'cities' olarak üretiyor, runtime'da çalışıyor
   return prisma.city.findFirst({
     where: {
       city_name: {
@@ -14,7 +14,7 @@ export const getCityDiscoveryData = async (cityName: string) => {
         include: {
           departments: {
             orderBy: { base_score: "desc" },
-            take: 20, // Üniversite başına en fazla 20 bölüm (taban puana göre sıralı)
+            take: UNIVERSITY_DEPARTMENTS_LIMIT, // Üniversite başına en fazla 20 bölüm (taban puana göre sıralı)
           }
         }
       }

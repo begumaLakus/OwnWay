@@ -1,36 +1,17 @@
-import { FastifyReply, FastifyRequest } from "fastify";
+import { FastifyReply } from "fastify";
 import * as service from "./user.service";
 
-// Route dosyasındaki hatayı çözen fonksiyon budur
 export const getUserProfileHandler = async (request: any, reply: FastifyReply) => {
-  try {
-    const userId = request.user.id;
-    const user = await service.getUserProfileService(userId);
-    return reply.status(200).send(user);
-  } catch (error: any) {
-    return reply.status(error.statusCode || 500).send({ 
-      success: false, 
-      message: error.message 
-    });
-  }
+  const user = await service.getUserProfileService(request.user.id);
+  return reply.status(200).send(user);
 };
 
 export const updateProfileHandler = async (request: any, reply: FastifyReply) => {
-  try {
-    const userId = request.user.id;
-    const result = await service.updateProfileService(userId, request.body);
-    return reply.status(200).send(result);
-  } catch (error: any) {
-    return reply.status(error.statusCode || 500).send({ success: false, message: error.message });
-  }
+  const result = await service.updateProfileService(request.user.id, request.body);
+  return reply.status(200).send(result);
 };
 
 export const saveTestScoreHandler = async (request: any, reply: FastifyReply) => {
-  try {
-    const userId = request.user.id;
-    const result = await service.saveTestScoreService(userId, request.body);
-    return reply.status(201).send(result);
-  } catch (error: any) {
-    return reply.status(error.statusCode || 500).send({ success: false, message: error.message });
-  }
+  const result = await service.saveTestScoreService(request.user.id, request.body);
+  return reply.status(201).send(result);
 };

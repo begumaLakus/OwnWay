@@ -2,6 +2,11 @@ import bcrypt from "bcrypt";
 import { AppError } from "../../utils/AppError";
 import { findUserByEmail } from "./auth.repository";
 import { prisma } from "../../config/prisma";
+import { ROLES } from "../../utils/roles";
+import { BCRYPT_COST } from "../../config/constants";
+
+// Var olmayan kullanıcı için karşılaştırma yapılan sabit hash (zamanlama eşitleme)
+const DUMMY_HASH = bcrypt.hashSync("ownway-dummy-password", BCRYPT_COST);
 
 // 🔹 REGISTER
 export const registerService = async (userData: any) => {
@@ -12,19 +17,17 @@ export const registerService = async (userData: any) => {
     throw new AppError("Bu e-posta adresi zaten kullanımda.", 400);
   }
 
-  const hashed = await bcrypt.hash(password, 10);
+  const hashed = await bcrypt.hash(password, BCRYPT_COST);
 
   const result = await prisma.$transaction(async (tx) => {
-    // @ts-ignore: Prisma transaction client model isimleri
     const user = await tx.user.create({
       data: {
         email,
         password_hash: hashed,
-        role: "student",
+        role: ROLES.STUDENT,
       },
     });
 
-    // @ts-ignore
     await tx.user_Profile.create({
       data: {
         user_id: user.id,
@@ -53,13 +56,11 @@ export const registerService = async (userData: any) => {
 // 🔹 LOGIN
 export const loginService = async (email: string, password: string) => {
   const user = await findUserByEmail(email);
-  if (!user) {
-    throw new AppError("Kullanıcı bulunamadı.", 404);
-  }
 
-  const match = await bcrypt.compare(password, user.password_hash ?? "");
-  if (!match) {
-    throw new AppError("Hatalı şifre.", 401);
+  // Kullanıcı yokken de bcrypt çalıştır: yanıt süresiyle e-posta tahmini yapılmasın.
+  const match = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !match) {
+    throw new AppError("E-posta veya şifre hatalı.", 401);
   }
 
   // ← profile bilgileri artık döndürülüyor

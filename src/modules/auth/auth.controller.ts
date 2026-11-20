@@ -2,6 +2,7 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import { registerService, loginService } from "./auth.service";
 import { registerSchema, loginSchema } from "./schemas/auth.schema";
 import { getUserProfileService } from "../user/user.service";
+import { normalizeRole } from "../../utils/roles";
 
 // 🔹 REGISTER
 export const registerController = async (request: FastifyRequest) => {
@@ -22,10 +23,11 @@ export const loginController = async (
   const data = loginSchema.parse(request.body);
   const user = await loginService(data.email, data.password) as any;
 
+  const role = normalizeRole(user.role);
   const token = reply.server.jwt.sign({
     id: user.id,
     email: user.email,
-    role: user.role,
+    role,
   });
 
   // Service artık profile'ı düz döndürüyor, user.profile değil direkt user.first_name
@@ -34,7 +36,7 @@ export const loginController = async (
     message: "Login successful",
     data: {
       token,
-      role: user.role,
+      role,
       first_name: user.first_name || "",
       last_name: user.last_name || "",
       email: user.email,
@@ -49,18 +51,10 @@ export const loginController = async (
 
 // 🔹 ME
 export const meController = async (request: any) => {
-  try {
-    const userId = request.user.id;
-    const fullUserData = await getUserProfileService(userId);
-    return {
-      success: true,
-      message: "User profile data retrieved",
-      data: fullUserData,
-    };
-  } catch (error: any) {
-    return {
-      success: false,
-      message: error.message || "Profil bilgileri alınamadı",
-    };
-  }
+  const fullUserData = await getUserProfileService(request.user.id);
+  return {
+    success: true,
+    message: "User profile data retrieved",
+    data: fullUserData,
+  };
 };

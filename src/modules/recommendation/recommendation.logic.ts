@@ -11,10 +11,15 @@
  *   Ağırlık lifestyle ve financial'a aktarıldı.
  * - calculateFinancialScore: koşullar daraltıldı, artık ayırt edici.
  * - WEIGHTS: lifestyle %70, financial %30 (academic kaldırıldı).
+ *   Ağırlıklar ve bütçe eşikleri config/constants.ts içindedir.
  */
+
+import { BUDGET, CITY_SCORE_MAX, WEIGHTS } from "../../config/constants";
 
 export interface IRecommendationResult {
   dept_id: number;
+  /** Şehir tekilleştirmesi için dahili anahtar; istemciye döndürülmeden önce atılır. */
+  city_id: number;
   uni_name: string;
   dept_name: string;
   city_name: string;
@@ -23,11 +28,6 @@ export interface IRecommendationResult {
 }
 
 export class RecommendationEngine {
-  private readonly WEIGHTS = {
-    lifestyle: 0.70,
-    financial: 0.30,
-  };
-
   public calculate(
     userProfile: any,
     userScores: any,
@@ -35,36 +35,40 @@ export class RecommendationEngine {
   ): IRecommendationResult[] {
     if (!userProfile || !userScores || !departments) return [];
 
-    return departments.map((dept) => {
+    const results: IRecommendationResult[] = [];
+
+    for (const dept of departments) {
+      // Üniversitesi/şehri eksik (veri bozukluğu) bölümleri atla.
+      const city = dept?.university?.city;
+      if (!dept?.university || !city) continue;
+
       const explanations: string[] = [];
 
       // 1. ŞEHİR YAŞAM TARZI UYUMU — Cosine Similarity
-      const lifestyleScore = this.calculateLifestyleScore(
-        userScores,
-        dept.university.city,
-        explanations
-      );
+      const lifestyleScore = this.calculateLifestyleScore(userScores, city, explanations);
 
       // 2. EKONOMİK UYUM
       const financialScore = this.calculateFinancialScore(
         userProfile.financial_status,
-        dept.university.city.total_cost_index,
+        city.total_cost_index,
         explanations
       );
 
       const totalScore =
-        lifestyleScore * this.WEIGHTS.lifestyle +
-        financialScore * this.WEIGHTS.financial;
+        lifestyleScore * WEIGHTS.lifestyle + financialScore * WEIGHTS.financial;
 
-      return {
+      results.push({
         dept_id: dept.id,
+        city_id: city.id,
         uni_name: dept.university.uni_name,
         dept_name: dept.dept_name,
-        city_name: dept.university.city.city_name,
+        city_name: city.city_name,
         match_score: Math.round(totalScore),
         explanations: [...new Set(explanations)],
-      };
-    });
+      });
+    }
+
+    return results;
   }
 
   // --- PRIVATE HELPER METHODS ---
@@ -88,10 +92,10 @@ export class RecommendationEngine {
     const mW = Number(scores.modern_w || 0);
 
     // Şehir profil vektörü (0–5 → 0–1 normalize)
-    const cS = Number(city.culture_score || 0) / 5;
-    const nS = Number(city.nature_score || 0) / 5;
-    const sS = Number(city.social_score || 0) / 5;
-    const mS = Number(city.modern_score || 0) / 5;
+    const cS = Number(city.culture_score || 0) / CITY_SCORE_MAX;
+    const nS = Number(city.nature_score || 0) / CITY_SCORE_MAX;
+    const sS = Number(city.social_score || 0) / CITY_SCORE_MAX;
+    const mS = Number(city.modern_score || 0) / CITY_SCORE_MAX;
 
     // Cosine = (u · c) / (|u| × |c|)
     const dot = cW * cS + nW * nS + sW * sS + mW * mS;
@@ -114,34 +118,43 @@ export class RecommendationEngine {
    * Daha dar aralıklar → daha ayırt edici sonuçlar.
    */
   private calculateFinancialScore(
-    status: string,
+    status: string | null | undefined,
     costIndex: any,
     expl: string[]
   ): number {
-    const cost = Number(costIndex || 0);
+    // Durum bilinmiyorsa ya da şehrin maliyeti girilmemişse bileşen nötr sayılır.
+    if (status !== 'Yüksek' && status !== 'Orta' && status !== 'Düşük') {
+      return BUDGET.NEUTRAL_SCORE;
+    }
+    if (costIndex === null || costIndex === undefined || Number.isNaN(Number(costIndex))) {
+      return BUDGET.NEUTRAL_SCORE;
+    }
+    const cost = Number(costIndex);
 
-    if (status === 'Yüksek') return 100; // Bütçe kısıtı yok
+    if (status === 'Yüksek') return BUDGET.high.score; // Bütçe kısıtı yok
 
     if (status === 'Orta') {
-      if (cost <= 3.0) return 100;
-      if (cost <= 4.0) {
+      const t = BUDGET.mid;
+      if (cost <= t.comfortable) return t.scoreComfortable;
+      if (cost <= t.tight) {
         expl.push("Şehrin yaşam maliyeti bütçenizin üst sınırına yakın.");
-        return 60;
+        return t.scoreTight;
       }
       expl.push("Şehrin yaşam maliyeti bütçenizi aşabilir.");
-      return 20;
+      return t.scoreOver;
     }
 
     // Düşük bütçe
-    if (cost <= 2.5) {
+    const t = BUDGET.low;
+    if (cost <= t.comfortable) {
       expl.push("Bütçenizi zorlamayacak ekonomik bir şehir.");
-      return 100;
+      return t.scoreComfortable;
     }
-    if (cost <= 3.5) {
+    if (cost <= t.tight) {
       expl.push("Şehrin yaşam maliyeti bütçenizi biraz zorlayabilir.");
-      return 45;
+      return t.scoreTight;
     }
     expl.push("Şehrin yaşam maliyeti bütçenizi aşıyor.");
-    return 10;
+    return t.scoreOver;
   }
 }
