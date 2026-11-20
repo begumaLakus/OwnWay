@@ -1,22 +1,23 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  ActivityIndicator, Alert, RefreshControl, SafeAreaView, StatusBar,
+  ActivityIndicator, Alert, RefreshControl,
 } from 'react-native';
-import api from './api';
+import { api } from './api';
 import AdminUsersTab from './AdminUsersTab';
 import AdminCitiesTab from './AdminCitiesTab';
 import AdminUniversitiesTab from './AdminUniversitiesTab';
 import AdminDepartmentsTab from './AdminDepartmentsTab';
+import { useTheme } from '../context/ThemeContext';
+import { radius } from '../theme/typography';
+import { Screen, GlassCard, Heading, AppText, Eyebrow, Chip } from '../ui';
 
-const C = { bg:'#0F1117', surface:'#1A1D27', surface2:'#222636', border:'#2E3347', accent:'#6C63FF', teal:'#4ECDC4', warn:'#FFB347', danger:'#FF5C6C', success:'#4CAF7D', text:'#E8EAF6', muted:'#8B90A7' };
-
-function StatCard({ label, value, color }) {
+function StatCard({ label, value }) {
   return (
-    <View style={[s.statCard, { borderTopColor: color, borderTopWidth: 3 }]}>
-      <Text style={[s.statValue, { color }]}>{value ?? '—'}</Text>
-      <Text style={s.statLabel}>{label}</Text>
-    </View>
+    <GlassCard style={s.statCard}>
+      <Heading size={34}>{value ?? '—'}</Heading>
+      <Eyebrow style={{ marginTop: 4 }}>{label}</Eyebrow>
+    </GlassCard>
   );
 }
 
@@ -29,6 +30,7 @@ const TABS = [
 ];
 
 export default function AdminScreen({ user, onLogout }) {
+  const { palette, fonts } = useTheme();
   const [tab, setTab] = useState('dashboard');
   const [stats, setStats] = useState(null);
   const [users, setUsers] = useState([]);
@@ -36,35 +38,49 @@ export default function AdminScreen({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const headers = { Authorization: `Bearer ${user?.token}` };
+  const token = user?.token;
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
+  // Saf veri çekme (state'e dokunmaz); sonuç .then içinde uygulanır.
   const fetchAll = useCallback(async () => {
-    try {
-      const [sRes, uRes, cRes] = await Promise.all([
-        api.get('/admin/stats', { headers }),
-        api.get('/admin/users', { headers }),
-        api.get('/admin/cities', { headers }),
-      ]);
-      if (sRes.data.success) setStats(sRes.data.data);
-      if (uRes.data.success) setUsers(uRes.data.data);
-      if (cRes.data.success) setCities(cRes.data.data);
-    } catch (e) {
-      Alert.alert('Hata', e?.response?.data?.message || 'Veriler yüklenemedi.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+    const [sRes, uRes, cRes] = await Promise.all([
+      api.get('/admin/stats', { headers }),
+      api.get('/admin/users', { headers }),
+      api.get('/admin/cities', { headers }),
+    ]);
+    return { sRes, uRes, cRes };
+  }, [headers]);
+
+  const applyResult = useCallback(({ sRes, uRes, cRes }) => {
+    if (sRes.data.success) setStats(sRes.data.data);
+    if (uRes.data.success) setUsers(uRes.data.data);
+    if (cRes.data.success) setCities(cRes.data.data);
   }, []);
 
-  useEffect(() => { fetchAll(); }, []);
-  const onRefresh = () => { setRefreshing(true); fetchAll(); };
+  const onError = useCallback((e) => {
+    Alert.alert('Hata', e?.response?.data?.message || 'Veriler yüklenemedi.');
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetchAll()
+      .then((r) => { if (alive) applyResult(r); })
+      .catch((e) => { if (alive) onError(e); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [fetchAll, applyResult, onError]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchAll().then(applyResult).catch(onError).finally(() => setRefreshing(false));
+  };
 
   if (loading) {
     return (
-      <View style={s.loadingScreen}>
-        <ActivityIndicator size="large" color={C.accent} />
-        <Text style={s.loadingText}>Admin paneli yükleniyor...</Text>
-      </View>
+      <Screen style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={palette.ink} />
+        <AppText variant="mute" style={{ marginTop: 14 }}>Admin paneli yükleniyor...</AppText>
+      </Screen>
     );
   }
 
@@ -72,7 +88,7 @@ export default function AdminScreen({ user, onLogout }) {
     const sharedProps = { cities, setCities, stats, setStats, headers };
     switch (tab) {
       case 'users':
-        return <AdminUsersTab users={users} setUsers={setUsers} stats={stats} setStats={setStats} headers={headers} />;
+        return <AdminUsersTab users={users} setUsers={setUsers} stats={stats} setStats={setStats} headers={headers} currentUser={user} />;
       case 'cities':
         return <AdminCitiesTab {...sharedProps} />;
       case 'unis':
@@ -83,101 +99,96 @@ export default function AdminScreen({ user, onLogout }) {
         return (
           <View>
             <View style={s.statsGrid}>
-              <StatCard label="Kullanıcı"    value={stats?.totalUsers}       color={C.accent} />
-              <StatCard label="Şehir"        value={stats?.totalCities}      color={C.teal} />
-              <StatCard label="Üniversite"   value={stats?.totalUniversities} color={C.warn} />
-              <StatCard label="Bölüm"        value={stats?.totalDepartments} color={C.success} />
+              <StatCard label="Kullanıcı"  value={stats?.totalUsers} />
+              <StatCard label="Şehir"      value={stats?.totalCities} />
+              <StatCard label="Üniversite" value={stats?.totalUniversities} />
+              <StatCard label="Bölüm"      value={stats?.totalDepartments} />
             </View>
-            <View style={s.card}>
-              <Text style={s.cardTitle}>Son Kayıtlı Kullanıcılar</Text>
-              {users.slice(-5).reverse().map(u => {
+            <GlassCard style={{ marginBottom: 16 }}>
+              <Heading size={22} style={{ marginBottom: 8 }}>Son kayıtlı kullanıcılar</Heading>
+              {users.slice(-5).reverse().map((u, i, arr) => {
                 const name = `${u.profile?.first_name||''} ${u.profile?.last_name||''}`.trim();
                 const isAdmin = u.role === 'ADMIN';
                 return (
-                  <View key={u.id} style={s.recentRow}>
-                    <View style={[s.avatar, { backgroundColor: isAdmin ? C.accent : C.surface2 }]}>
-                      <Text style={s.avatarTxt}>{(name||u.email||'?')[0].toUpperCase()}</Text>
+                  <View key={u.id} style={[s.recentRow, { borderBottomColor: palette.glassBorder }, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
+                    <View style={[s.avatar, { backgroundColor: isAdmin ? palette.cta : palette.chip, borderColor: palette.glassBorder }]}>
+                      <Text style={{ color: isAdmin ? palette.ctaText : palette.ink, fontFamily: fonts.bodyBold, fontSize: 16 }}>{(name||u.email||'?')[0].toUpperCase()}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={s.name}>{name || '—'}</Text>
-                      <Text style={s.email}>{u.email}</Text>
+                      <AppText variant="bold" style={{ fontSize: 14 }}>{name || '—'}</AppText>
+                      <AppText variant="small" style={{ marginTop: 1 }}>{u.email}</AppText>
                     </View>
-                    <View style={[s.roleBadge, { backgroundColor: isAdmin ? 'rgba(108,99,255,.2)' : 'rgba(78,205,196,.15)' }]}>
-                      <Text style={[s.roleText, { color: isAdmin ? C.accent : C.teal }]}>{u.role||'STUDENT'}</Text>
-                    </View>
+                    <Chip label={u.role||'STUDENT'} tone={isAdmin ? 'dark' : 'default'} />
                   </View>
                 );
               })}
-            </View>
+            </GlassCard>
           </View>
         );
     }
   };
 
   return (
-    <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor={C.bg} />
-
+    <Screen>
       {/* HEADER */}
       <View style={s.header}>
-        <View>
-          <Text style={s.headerTitle}>Admin Paneli</Text>
-          <Text style={s.headerSub}>OwnWay Yönetim Sistemi</Text>
+        <View style={{ flex: 1 }}>
+          <Heading size={30}>Admin paneli</Heading>
+          <AppText variant="mute" style={{ marginTop: 2 }}>OwnWay Yönetim Sistemi</AppText>
         </View>
-        <TouchableOpacity style={s.logoutBtn} onPress={onLogout}>
-          <Text style={s.logoutTxt}>Çıkış</Text>
+        <TouchableOpacity
+          style={[s.logoutBtn, { borderColor: palette.danger }]}
+          onPress={onLogout}
+          accessibilityRole="button"
+          accessibilityLabel="Çıkış yap"
+          hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+        >
+          <Text style={{ color: palette.danger, fontFamily: fonts.bodySemi, fontSize: 13 }}>Çıkış</Text>
         </TouchableOpacity>
       </View>
 
       {/* TAB BAR */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabBarWrap} contentContainerStyle={s.tabBar}>
-        {TABS.map(t => (
-          <TouchableOpacity key={t.key} style={[s.tab, tab===t.key&&s.tabActive]} onPress={() => setTab(t.key)}>
-            <Text style={[s.tabTxt, tab===t.key&&s.tabTxtActive]}>{t.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </ScrollView>
+      <View style={{ height: 48, marginBottom: 12 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8, alignItems: 'center' }}>
+          {TABS.map(t => {
+            const active = tab === t.key;
+            return (
+              <TouchableOpacity
+                key={t.key}
+                onPress={() => setTab(t.key)}
+                accessibilityRole="button"
+                style={[
+                  s.tab,
+                  { backgroundColor: active ? palette.cta : palette.glass, borderColor: active ? palette.cta : palette.glassBorder },
+                ]}
+              >
+                <Text style={{ color: active ? palette.ctaText : palette.ink, fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: 13 }}>{t.label}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* CONTENT */}
       <ScrollView
-        style={s.content}
+        style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 40 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.accent} />}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.ink} />}
       >
         {tabContent()}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: C.bg },
-  loadingScreen: { flex: 1, backgroundColor: C.bg, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { color: C.muted, marginTop: 14, fontSize: 14 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: C.border },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: C.text },
-  headerSub: { fontSize: 12, color: C.muted, marginTop: 2 },
-  logoutBtn: { backgroundColor: 'rgba(255,92,108,.12)', borderWidth: 1, borderColor: 'rgba(255,92,108,.3)', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
-  logoutTxt: { color: C.danger, fontSize: 13, fontWeight: '600' },
-  tabBarWrap: { backgroundColor: C.surface, borderBottomWidth: 1, borderBottomColor: C.border, maxHeight: 50 },
-  tabBar: { flexDirection: 'row', paddingHorizontal: 8 },
-  tab: { paddingVertical: 14, paddingHorizontal: 14, alignItems: 'center' },
-  tabActive: { borderBottomWidth: 2, borderBottomColor: C.accent },
-  tabTxt: { color: C.muted, fontSize: 12, fontWeight: '500' },
-  tabTxtActive: { color: C.accent, fontWeight: '700' },
-  content: { flex: 1, padding: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
+  logoutBtn: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' },
+  tab: { height: 44, paddingHorizontal: 16, borderRadius: radius.pill, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  statCard: { width: '47%', backgroundColor: C.surface, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: C.border },
-  statIcon: { fontSize: 24, marginBottom: 8 },
-  statValue: { fontSize: 28, fontWeight: '700', letterSpacing: -1 },
-  statLabel: { fontSize: 12, color: C.muted, marginTop: 2 },
-  card: { backgroundColor: C.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: C.border, marginBottom: 16 },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: C.text, marginBottom: 14 },
-  recentRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
-  avatar: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  avatarTxt: { color: C.text, fontWeight: '700', fontSize: 16 },
-  name: { fontSize: 14, fontWeight: '600', color: C.text },
-  email: { fontSize: 12, color: C.muted, marginTop: 1 },
-  roleBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
-  roleText: { fontSize: 11, fontWeight: '700' },
+  statCard: { width: '47.5%', padding: 16 },
+  recentRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, gap: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
 });

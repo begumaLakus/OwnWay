@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
-import api from './api';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { api } from './api';
+import { useTheme } from '../context/ThemeContext';
+import { radius } from '../theme/typography';
+import { GlassCard, AppText, Chip, Field } from '../ui';
 
-const C = { bg:'#0F1117', surface:'#1A1D27', surface2:'#222636', border:'#2E3347', accent:'#6C63FF', teal:'#4ECDC4', warn:'#FFB347', danger:'#FF5C6C', success:'#4CAF7D', text:'#E8EAF6', muted:'#8B90A7' };
-
-export default function AdminUsersTab({ users, setUsers, stats, setStats, headers }) {
+export default function AdminUsersTab({ users, setUsers, stats, setStats, headers, currentUser }) {
+  const { palette, fonts } = useTheme();
   const [search, setSearch] = useState('');
   const [loadingId, setLoadingId] = useState(null);
+
+  const isSelf = (u) =>
+    (currentUser?.id != null && u.id === currentUser.id) ||
+    (!!currentUser?.email && (u.email || '').toLowerCase() === String(currentUser.email).toLowerCase());
 
   const filtered = users.filter(u => {
     const q = search.toLowerCase();
@@ -51,55 +57,65 @@ export default function AdminUsersTab({ users, setUsers, stats, setStats, header
   };
 
   return (
-    <View style={s.card}>
-      <TextInput style={s.search} placeholder="İsim veya e-posta ara..." placeholderTextColor={C.muted} value={search} onChangeText={setSearch} />
-      <Text style={s.count}>{filtered.length} kullanıcı</Text>
-      <ScrollView>
-        {filtered.map(u => {
-          const name = `${u.profile?.first_name||''} ${u.profile?.last_name||''}`.trim() || '—';
-          const isAdmin = u.role === 'ADMIN';
-          const roleLoading = loadingId === u.id + 'role';
-          const delLoading = loadingId === u.id;
-          return (
-            <View key={u.id} style={s.row}>
-              <View style={[s.avatar, { backgroundColor: isAdmin ? C.accent : C.surface2 }]}>
-                <Text style={s.avatarTxt}>{name[0]?.toUpperCase()||'?'}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.name}>{name}</Text>
-                <Text style={s.email}>{u.email}</Text>
-                {u.profile?.current_location ? <Text style={s.loc}>{u.profile.current_location}</Text> : null}
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 6 }}>
-                <TouchableOpacity style={[s.roleBadge, { backgroundColor: isAdmin ? 'rgba(108,99,255,.2)' : 'rgba(78,205,196,.15)' }]} onPress={() => handleRoleToggle(u)} disabled={!!loadingId}>
-                  {roleLoading ? <ActivityIndicator size="small" color={C.accent} /> : <Text style={[s.roleText, { color: isAdmin ? C.accent : C.teal }]}>{u.role||'STUDENT'}</Text>}
-                </TouchableOpacity>
-                {!isAdmin && (
-                  <TouchableOpacity style={s.delBtn} onPress={() => handleDelete(u)} disabled={!!loadingId}>
-                    {delLoading ? <ActivityIndicator size="small" color={C.danger} /> : <Text style={s.delTxt}>Sil</Text>}
-                  </TouchableOpacity>
-                )}
-              </View>
+    <View>
+      <Field placeholder="İsim veya e-posta ara..." value={search} onChangeText={setSearch} style={{ marginBottom: 10 }} />
+      <AppText variant="small" style={{ marginBottom: 8, marginLeft: 4 }}>{filtered.length} kullanıcı</AppText>
+      {filtered.map(u => {
+        const name = `${u.profile?.first_name||''} ${u.profile?.last_name||''}`.trim() || '—';
+        const isAdmin = u.role === 'ADMIN';
+        const roleLoading = loadingId === u.id + 'role';
+        const delLoading = loadingId === u.id;
+        const self = isSelf(u);
+        return (
+          <GlassCard key={u.id} style={s.row}>
+            <View style={[s.avatar, { backgroundColor: isAdmin ? palette.cta : palette.chip, borderColor: palette.glassBorder }]}>
+              <Text style={{ color: isAdmin ? palette.ctaText : palette.ink, fontFamily: fonts.bodyBold, fontSize: 16 }}>{name[0]?.toUpperCase()||'?'}</Text>
             </View>
-          );
-        })}
-      </ScrollView>
+            <View style={{ flex: 1 }}>
+              <AppText variant="bold" style={{ fontSize: 14 }}>{name}</AppText>
+              <AppText variant="small" style={{ marginTop: 1 }}>{u.email}</AppText>
+              {u.profile?.current_location ? <AppText variant="small" style={{ marginTop: 2 }}>{u.profile.current_location}</AppText> : null}
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 6 }}>
+              {self ? (
+                <Chip label={u.role||'STUDENT'} tone={isAdmin ? 'dark' : 'default'} />
+              ) : (
+                <TouchableOpacity
+                  style={s.roleBtn}
+                  onPress={() => handleRoleToggle(u)}
+                  disabled={!!loadingId}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${name} rolünü değiştir, şu an ${u.role||'STUDENT'}`}
+                >
+                  {roleLoading
+                    ? <ActivityIndicator size="small" color={palette.ink} />
+                    : <Chip label={u.role||'STUDENT'} tone={isAdmin ? 'dark' : 'default'} />}
+                </TouchableOpacity>
+              )}
+              {!isAdmin && !self && (
+                <TouchableOpacity
+                  style={[s.delBtn, { borderColor: palette.danger }]}
+                  onPress={() => handleDelete(u)}
+                  disabled={!!loadingId}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${name} kullanıcısını sil`}
+                >
+                  {delLoading
+                    ? <ActivityIndicator size="small" color={palette.danger} />
+                    : <Text style={{ color: palette.danger, fontFamily: fonts.bodySemi, fontSize: 11 }}>Sil</Text>}
+                </TouchableOpacity>
+              )}
+            </View>
+          </GlassCard>
+        );
+      })}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: C.surface, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: C.border },
-  search: { backgroundColor: C.surface2, borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, color: C.text, fontSize: 14, marginBottom: 12 },
-  count: { fontSize: 12, color: C.muted, marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.border },
-  avatar: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginRight: 12 },
-  avatarTxt: { color: C.text, fontWeight: '700', fontSize: 16 },
-  name: { fontSize: 14, fontWeight: '600', color: C.text },
-  email: { fontSize: 12, color: C.muted, marginTop: 1 },
-  loc: { fontSize: 11, color: C.muted, marginTop: 2 },
-  roleBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20, minWidth: 60, alignItems: 'center' },
-  roleText: { fontSize: 11, fontWeight: '700' },
-  delBtn: { backgroundColor: 'rgba(255,92,108,.1)', borderWidth: 1, borderColor: 'rgba(255,92,108,.25)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
-  delTxt: { color: C.danger, fontSize: 11, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10, padding: 14, gap: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
+  roleBtn: { minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  delBtn: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 44, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
 });

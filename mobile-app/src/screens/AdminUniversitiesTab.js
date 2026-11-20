@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, ActivityIndicator, Modal, KeyboardAvoidingView, Platform } from 'react-native';
-import api from './api';
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Modal, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
+import { api } from './api';
+import { useTheme } from '../context/ThemeContext';
+import { radius } from '../theme/typography';
+import { GlassCard, Heading, AppText, Eyebrow, Button, Field } from '../ui';
 
-const C = { bg:'#0F1117', surface:'#1A1D27', surface2:'#222636', border:'#2E3347', accent:'#6C63FF', teal:'#4ECDC4', warn:'#FFB347', danger:'#FF5C6C', success:'#4CAF7D', text:'#E8EAF6', muted:'#8B90A7' };
 const EMPTY = { city_id:'', uni_name:'', uni_type:'Devlet', has_campus:'true', campus_count:'1' };
 
 export default function AdminUniversitiesTab({ cities, setCities, stats, setStats, headers }) {
+  const { palette, fonts } = useTheme();
+  const { height: winH } = useWindowDimensions();
+  const nameRef = useRef(null);
+  const campusRef = useRef(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [editTarget, setEditTarget] = useState(null);
   const [form, setForm] = useState(EMPTY);
@@ -16,16 +22,22 @@ export default function AdminUniversitiesTab({ cities, setCities, stats, setStat
   const openCreate = () => { setEditTarget(null); setForm(EMPTY); setModalVisible(true); };
   const openEdit = (uni) => {
     setEditTarget(uni);
-    setForm({ city_id: String(uni.city_id||''), uni_name: uni.uni_name||'', uni_type: uni.uni_type||'Devlet', has_campus: String(uni.has_campus??true), campus_count: String(uni.campus_count||1) });
+    setForm({ city_id: String(uni.city_id||''), uni_name: uni.uni_name ?? '', uni_type: uni.uni_type ?? 'Devlet', has_campus: String(uni.has_campus ?? true), campus_count: String(uni.campus_count ?? 1) });
     setModalVisible(true);
   };
 
   const handleSave = async () => {
     if (!form.uni_name.trim()) { Alert.alert('Hata','Üniversite adı zorunludur.'); return; }
     if (!form.city_id) { Alert.alert('Hata','Şehir seçimi zorunludur.'); return; }
+    const campusRaw = String(form.campus_count ?? '').trim().replace(',', '.');
+    const campus = Number(campusRaw);
+    if (campusRaw === '' || Number.isNaN(campus) || !Number.isInteger(campus) || campus < 1) {
+      Alert.alert('Hata', 'Kampüs sayısı 1 veya daha büyük bir tam sayı olmalıdır.');
+      return;
+    }
     setSaving(true);
     try {
-      const payload = { ...form, city_id: parseInt(form.city_id), has_campus: form.has_campus === 'true', campus_count: parseInt(form.campus_count)||1 };
+      const payload = { ...form, uni_name: form.uni_name.trim(), city_id: parseInt(form.city_id, 10), has_campus: form.has_campus === 'true', campus_count: campus };
       if (editTarget) {
         const res = await api.put(`/admin/universities/${editTarget.id}`, payload, { headers });
         setCities(prev => prev.map(c => ({
@@ -64,108 +76,98 @@ export default function AdminUniversitiesTab({ cities, setCities, stats, setStat
     ]);
   };
 
+  const pill = (active) => [
+    s.chipBtn,
+    { backgroundColor: active ? palette.cta : palette.glass, borderColor: active ? palette.cta : palette.glassBorder },
+  ];
+  const pillTxt = (active, size = 13) => ({ color: active ? palette.ctaText : palette.ink, fontFamily: active ? fonts.bodyBold : fonts.bodyMedium, fontSize: size });
+
   return (
     <View>
-      <TouchableOpacity style={s.addBtn} onPress={openCreate}>
-        <Text style={s.addBtnTxt}>Yeni Üniversite Ekle</Text>
-      </TouchableOpacity>
+      <Button title="Yeni Üniversite Ekle" onPress={openCreate} style={{ marginBottom: 16 }} />
 
       {cities.map(c => {
         const unis = c.universities || [];
         if (unis.length === 0) return null;
         const isExpanded = expandedCity === c.id;
         return (
-          <View key={c.id} style={s.groupCard}>
-            <TouchableOpacity style={s.groupHeader} onPress={() => setExpandedCity(isExpanded ? null : c.id)}>
-              <Text style={s.groupTitle}>{c.city_name}</Text>
-              <Text style={s.groupCount}>{unis.length} üni  {isExpanded ? '▲' : '▼'}</Text>
+          <GlassCard key={c.id} style={{ padding: 0, marginBottom: 12, overflow: 'hidden' }}>
+            <TouchableOpacity style={s.groupHeader} onPress={() => setExpandedCity(isExpanded ? null : c.id)} accessibilityRole="button">
+              <Heading size={20} style={{ flex: 1 }}>{c.city_name}</Heading>
+              <AppText variant="small">{unis.length} üni  {isExpanded ? '▲' : '▼'}</AppText>
             </TouchableOpacity>
             {isExpanded && unis.map(uni => (
-              <View key={uni.id} style={s.uniRow}>
+              <View key={uni.id} style={[s.uniRow, { borderTopColor: palette.glassBorder }]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={s.uniName}>{uni.uni_name}</Text>
-                  <Text style={s.uniMeta}>{uni.uni_type||'—'} • {uni.departments?.length||0} bölüm</Text>
+                  <AppText variant="bold" numberOfLines={2} style={{ fontSize: 13 }}>{uni.uni_name}</AppText>
+                  <AppText variant="small" style={{ marginTop: 2 }}>{uni.uni_type||'—'} • {uni.departments?.length||0} bölüm</AppText>
                 </View>
-                <TouchableOpacity style={s.editBtn} onPress={() => openEdit(uni)}>
-                  <Text style={s.editBtnTxt}>Düzenle</Text>
+                <TouchableOpacity style={[s.miniBtn, { borderColor: palette.glassBorder, backgroundColor: palette.chip }]} onPress={() => openEdit(uni)} accessibilityRole="button" accessibilityLabel={`${uni.uni_name} düzenle`}>
+                  <Text style={{ color: palette.ink, fontFamily: fonts.bodySemi, fontSize: 12 }}>Düzenle</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={s.delBtn} onPress={() => handleDelete(uni)} disabled={deletingId===uni.id}>
-                  {deletingId===uni.id ? <ActivityIndicator size="small" color={C.danger}/> : <Text style={s.delBtnTxt}>Sil</Text>}
+                <TouchableOpacity style={[s.miniBtn, { borderColor: palette.danger }]} onPress={() => handleDelete(uni)} disabled={deletingId===uni.id} accessibilityRole="button" accessibilityLabel={`${uni.uni_name} sil`}>
+                  {deletingId===uni.id
+                    ? <ActivityIndicator size="small" color={palette.danger}/>
+                    : <Text style={{ color: palette.danger, fontFamily: fonts.bodySemi, fontSize: 12 }}>Sil</Text>}
                 </TouchableOpacity>
               </View>
             ))}
-          </View>
+          </GlassCard>
         );
       })}
 
       <Modal visible={modalVisible} transparent animationType="slide" onRequestClose={() => setModalVisible(false)}>
-        <View style={s.overlay}>
-          <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={s.sheet}>
-            <View style={s.drag} />
-            <Text style={s.modalTitle}>{editTarget ? 'Üniversite Düzenle' : 'Yeni Üniversite'}</Text>
-            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
-              <Text style={s.label}>Şehir Seç</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 4 }}>
-                {cities.map(c => (
-                  <TouchableOpacity key={c.id} style={[s.chipBtn, form.city_id===String(c.id)&&s.chipActive]} onPress={() => setForm(p=>({...p,city_id:String(c.id)}))}>
-                    <Text style={[s.chipTxt, form.city_id===String(c.id)&&{color:'#FFF'}]}>{c.city_name}</Text>
-                  </TouchableOpacity>
-                ))}
+        <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={[s.overlay, { backgroundColor: palette.modalOverlay }]}>
+          <View style={[s.sheet, { backgroundColor: palette.base, borderColor: palette.glassBorder, maxHeight: winH * 0.85 }]}>
+            <View style={[s.drag, { backgroundColor: palette.mute }]} />
+            <Heading size={26} style={{ marginBottom: 4 }}>{editTarget ? 'Üniversite düzenle' : 'Yeni üniversite'}</Heading>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" style={{ flexShrink: 1 }}>
+              <Eyebrow style={s.label}>Şehir Seç</Eyebrow>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginBottom: 4 }}>
+                {cities.map(c => {
+                  const active = form.city_id === String(c.id);
+                  return (
+                    <TouchableOpacity key={c.id} style={pill(active)} onPress={() => setForm(p=>({...p,city_id:String(c.id)}))} accessibilityRole="button">
+                      <Text style={pillTxt(active)}>{c.city_name}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </ScrollView>
-              <Text style={s.label}>Üniversite Adı</Text>
-              <TextInput style={s.input} value={form.uni_name} onChangeText={v=>setForm(p=>({...p,uni_name:v}))} placeholder="Üniversite adı" placeholderTextColor={C.muted} />
-              <Text style={s.label}>Tür</Text>
+              <Eyebrow style={s.label}>Üniversite Adı</Eyebrow>
+              <Field ref={nameRef} value={form.uni_name} onChangeText={v=>setForm(p=>({...p,uni_name:v}))} placeholder="Üniversite adı" accessibilityLabel="Üniversite adı" returnKeyType="next" blurOnSubmit={false} onSubmitEditing={() => campusRef.current?.focus()} />
+              <Eyebrow style={s.label}>Tür</Eyebrow>
               <View style={{ flexDirection:'row', gap:8, marginTop:4 }}>
-                {['Devlet','Vakıf'].map(t => (
-                  <TouchableOpacity key={t} style={[s.chipBtn, form.uni_type===t&&s.chipActive]} onPress={() => setForm(p=>({...p,uni_type:t}))}>
-                    <Text style={[s.chipTxt, form.uni_type===t&&{color:'#FFF'}]}>{t}</Text>
-                  </TouchableOpacity>
-                ))}
+                {['Devlet','Vakıf'].map(t => {
+                  const active = form.uni_type === t;
+                  return (
+                    <TouchableOpacity key={t} style={pill(active)} onPress={() => setForm(p=>({...p,uni_type:t}))} accessibilityRole="button">
+                      <Text style={pillTxt(active)}>{t}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
-              <Text style={s.label}>Kampüs Sayısı</Text>
-              <TextInput style={s.input} value={form.campus_count} onChangeText={v=>setForm(p=>({...p,campus_count:v}))} placeholder="1" placeholderTextColor={C.muted} keyboardType="number-pad" />
+              <Eyebrow style={s.label}>Kampüs Sayısı</Eyebrow>
+              <Field ref={campusRef} value={form.campus_count} onChangeText={v=>setForm(p=>({...p,campus_count:v}))} placeholder="1" accessibilityLabel="Kampüs sayısı" keyboardType="number-pad" returnKeyType="done" />
             </ScrollView>
             <View style={s.btnRow}>
-              <TouchableOpacity style={s.cancelBtn} onPress={() => setModalVisible(false)}>
-                <Text style={s.cancelTxt}>Vazgeç</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[s.saveBtn, saving&&{opacity:0.6}]} onPress={handleSave} disabled={saving}>
-                {saving ? <ActivityIndicator color="#FFF" size="small"/> : <Text style={s.saveTxt}>Kaydet</Text>}
-              </TouchableOpacity>
+              <Button title="Vazgeç" variant="glass" onPress={() => setModalVisible(false)} style={{ flex: 1 }} />
+              <Button title="Kaydet" onPress={handleSave} loading={saving} style={{ flex: 2 }} />
             </View>
-          </KeyboardAvoidingView>
-        </View>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  addBtn: { backgroundColor: C.accent, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginBottom: 16 },
-  addBtnTxt: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  groupCard: { backgroundColor: C.surface, borderRadius: 14, padding: 0, borderWidth: 1, borderColor: C.border, marginBottom: 12, overflow: 'hidden' },
-  groupHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 14, borderBottomWidth: 1, borderBottomColor: C.border },
-  groupTitle: { fontSize: 14, fontWeight: '700', color: C.text },
-  groupCount: { fontSize: 12, color: C.muted },
-  uniRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border, gap: 8 },
-  uniName: { fontSize: 13, fontWeight: '600', color: C.text },
-  uniMeta: { fontSize: 11, color: C.muted, marginTop: 2 },
-  editBtn: { backgroundColor: 'rgba(108,99,255,.15)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  editBtnTxt: { color: '#6C63FF', fontSize: 12, fontWeight: '600' },
-  delBtn: { backgroundColor: 'rgba(255,92,108,.1)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
-  delBtnTxt: { color: '#FF5C6C', fontSize: 12, fontWeight: '600' },
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  drag: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: C.border, marginBottom: 16 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: C.text, marginBottom: 16 },
-  label: { fontSize: 11, fontWeight: '600', color: C.muted, marginBottom: 6, marginTop: 12 },
-  input: { backgroundColor: C.surface2, borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, color: C.text, fontSize: 14 },
-  chipBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: C.border, marginRight: 8 },
-  chipActive: { backgroundColor: C.accent, borderColor: C.accent },
-  chipTxt: { color: C.muted, fontSize: 13 },
+  groupHeader: { flexDirection: 'row', alignItems: 'center', padding: 14, minHeight: 48 },
+  uniRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, gap: 8 },
+  miniBtn: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 14, minHeight: 44, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, padding: 24, paddingBottom: 40 },
+  drag: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, opacity: 0.4, marginBottom: 16 },
+  label: { marginBottom: 6, marginTop: 12, marginLeft: 6 },
+  chipBtn: { paddingHorizontal: 16, height: 44, justifyContent: 'center', borderRadius: radius.pill, borderWidth: 1, marginRight: 8 },
   btnRow: { flexDirection: 'row', gap: 12, marginTop: 20 },
-  cancelBtn: { flex: 1, backgroundColor: C.surface2, paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
-  cancelTxt: { color: C.muted, fontWeight: '600' },
-  saveBtn: { flex: 2, backgroundColor: C.accent, paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
-  saveTxt: { color: '#FFF', fontWeight: '700' },
 });

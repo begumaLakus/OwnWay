@@ -1,52 +1,44 @@
-import React, { createContext, useState, useContext } from 'react';
-import { Appearance } from 'react-native';
+import React, { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PALETTES, THEME_LIST, DEFAULT_THEME_ID } from '../theme/palettes';
+import { fonts } from '../theme/typography';
 
-// Tema Paletleri
-export const lightColors = {
-  background: '#F8FBFF',
-  cardBackground: '#FFFFFF',
-  text: '#333333',
-  textSecondary: '#8E8E93',
-  border: '#E2E8F0',
-  primary: '#4A90E2',
-  shadow: '#000000',
-  tabBar: '#FFFFFF',
-  tabBarInactive: '#BDBDBD',
-  modalBackground: '#FFFFFF',
-  modalOverlay: 'rgba(0,0,0,0.4)',
-};
-
-export const darkColors = {
-  background: '#0F172A',       // Koyu lacivert/füme arka plan
-  cardBackground: '#1E293B',   // Kart arka planı
-  text: '#F8FAFC',             // Açık renk metin
-  textSecondary: '#94A3B8',    // İkincil metin
-  border: '#334155',           // Sınır çizgileri
-  primary: '#3B82F6',          // Parlak mavi
-  shadow: '#000000',
-  tabBar: '#1E293B',
-  tabBarInactive: '#64748B',
-  modalBackground: '#1E293B',
-  modalOverlay: 'rgba(0,0,0,0.7)',
-};
-
-const ThemeContext = createContext();
+const STORAGE_KEY = 'ownway.themeId';
+const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  const colorScheme = Appearance.getColorScheme();
-  const [isDarkMode, setIsDarkMode] = useState(colorScheme === 'dark');
+  const [themeId, setThemeIdState] = useState(DEFAULT_THEME_ID);
 
-  const toggleTheme = () => {
-    setIsDarkMode(prev => !prev);
-  };
+  // Kayıtlı temayı yükle (yoksa varsayılan: Adaçayı)
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((saved) => {
+        if (saved && PALETTES[saved]) setThemeIdState(saved);
+      })
+      .catch(() => {});
+  }, []);
 
-  const colors = isDarkMode ? darkColors : lightColors;
+  const setThemeId = useCallback((id) => {
+    if (!PALETTES[id]) return;
+    setThemeIdState(id);
+    AsyncStorage.setItem(STORAGE_KEY, id).catch(() => {});
+  }, []);
 
-  return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme, colors }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const value = useMemo(() => {
+    const palette = PALETTES[themeId];
+    return {
+      themeId,
+      setThemeId,
+      themes: THEME_LIST,
+      palette,
+      colors: palette, // eski kodla uyumlu
+      fonts,
+      isDarkMode: false, // üç tema da açık tonlu; eski koyu mod dalları devre dışı
+      toggleTheme: () => {}, // eski çağrılar kırılmasın
+    };
+  }, [themeId, setThemeId]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => useContext(ThemeContext);

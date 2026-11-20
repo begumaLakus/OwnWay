@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
+import { TAB_BAR_INSET } from '../ui/layout';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
-  SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../context/ThemeContext';
+import { Screen, GlassCard, Heading, AppText, Eyebrow, Chip, IconBubble } from '../ui';
 
 const CityUniversitiesScreen = ({ cityName, universities, onClose }) => {
+  const { palette } = useTheme();
   const [expandedUni, setExpandedUni] = useState(null);
 
   const toggleUni = (uniIndex) => {
@@ -28,15 +29,15 @@ const CityUniversitiesScreen = ({ cityName, universities, onClose }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <Screen>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={onClose}>
-          <Ionicons name="arrow-back" size={22} color="#444" />
-        </TouchableOpacity>
+        <IconBubble onPress={onClose} size={40} accessibilityLabel="Geri">
+          <Ionicons name="arrow-back" size={20} color={palette.ink} />
+        </IconBubble>
         <View style={styles.headerTitleBlock}>
-          <Text style={styles.headerCity}>{cityName}</Text>
-          <Text style={styles.headerSub}>Üniversiteler & Bölümler</Text>
+          <Eyebrow>Üniversiteler & Bölümler</Eyebrow>
+          <Heading size={32} numberOfLines={1} style={{ marginTop: 2 }}>{cityName}</Heading>
         </View>
         <View style={{ width: 40 }} />
       </View>
@@ -48,52 +49,59 @@ const CityUniversitiesScreen = ({ cityName, universities, onClose }) => {
       >
         {(!universities || universities.length === 0) ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="school-outline" size={48} color="#DDD" />
-            <Text style={styles.emptyText}>Bu şehirde üniversite bulunamadı.</Text>
+            <Ionicons name="school-outline" size={48} color={palette.mute} />
+            <AppText variant="mute" style={styles.emptyText}>Bu şehirde üniversite bulunamadı.</AppText>
           </View>
         ) : (
           universities.map((uni, uniIdx) => {
             const isOpen = expandedUni === uniIdx;
             const programs = uni.programs || [];
             return (
-              <View key={`uni-${uniIdx}`} style={styles.uniCard}>
+              <GlassCard key={`uni-${uniIdx}`} style={styles.uniCard}>
                 {/* Üniversite Satırı */}
                 <TouchableOpacity
                   style={styles.uniRow}
                   onPress={() => toggleUni(uniIdx)}
                   activeOpacity={0.75}
                 >
-                  <View style={styles.uniIconWrap}>
+                  <View style={[styles.uniIconWrap, { backgroundColor: palette.chip, borderColor: palette.glassBorder }]}>
                     <Ionicons
                       name={uni.features?.includes('Devlet') ? 'school' : 'business'}
                       size={20}
-                      color="#AEC6CF"
+                      color={palette.ink}
                     />
                   </View>
                   <View style={styles.uniTextBlock}>
-                    <Text style={styles.uniName}>{uni.name}</Text>
-                    <Text style={styles.uniMeta}>{uni.features ?? '-'}</Text>
+                    <AppText variant="bold" numberOfLines={2} style={{ marginBottom: 2 }}>{uni.name}</AppText>
+                    <AppText variant="small" numberOfLines={2}>{uni.features ?? '-'}</AppText>
                   </View>
                   <View style={styles.uniRight}>
-                    <Text style={styles.deptCount}>{programs.length} bölüm</Text>
+                    <Chip label={`${programs.length} bölüm`} tone={isOpen ? 'dark' : 'default'} style={{ marginBottom: 4 }} />
                     <Ionicons
                       name={isOpen ? 'chevron-up' : 'chevron-down'}
                       size={18}
-                      color="#AEC6CF"
+                      color={palette.mute}
                     />
                   </View>
                 </TouchableOpacity>
 
                 {/* Bölümler Accordion */}
                 {isOpen && (
-                  <View style={styles.deptsContainer}>
+                  <View style={[styles.deptsContainer, { borderTopColor: palette.glassBorder }]}>
                     {programs.length === 0 ? (
-                      <Text style={styles.noDeptText}>Bölüm bilgisi bulunamadı.</Text>
+                      <AppText variant="mute" style={styles.noDeptText}>Bölüm bilgisi bulunamadı.</AppText>
                     ) : (
                       programs.map((prog, progIdx) => (
-                        <View key={`prog-${progIdx}`} style={[styles.deptRow, progIdx === programs.length - 1 && { borderBottomWidth: 0 }]}>
+                        <View
+                          key={`prog-${progIdx}`}
+                          style={[
+                            styles.deptRow,
+                            { borderBottomColor: palette.glassBorder },
+                            progIdx === programs.length - 1 && { borderBottomWidth: 0 },
+                          ]}
+                        >
                           {/* Bölüm Adı */}
-                          <Text style={styles.deptName}>{prog.name}</Text>
+                          <AppText variant="bold" numberOfLines={3} style={styles.deptName}>{prog.name}</AppText>
                           {/* Bölüm Detayları */}
                           <View style={styles.deptDetails}>
                             <DeptBadge icon="ribbon-outline" label={`Puan: ${toFloat(prog.details?.score).toFixed(2)}`} />
@@ -107,116 +115,80 @@ const CityUniversitiesScreen = ({ cityName, universities, onClose }) => {
                     )}
                   </View>
                 )}
-              </View>
+              </GlassCard>
             );
           })
         )}
-        <View style={{ height: 40 }} />
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 };
 
-const DeptBadge = ({ icon, label }) => (
-  <View style={styles.badge}>
-    <Ionicons name={icon} size={12} color="#AEC6CF" style={{ marginRight: 4 }} />
-    <Text style={styles.badgeText}>{label}</Text>
-  </View>
-);
+const DeptBadge = ({ icon, label }) => {
+  const { palette } = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: palette.chip }]}>
+      <Ionicons name={icon} size={12} color={palette.ink} style={{ marginRight: 4 }} />
+      <AppText variant="small" numberOfLines={1} style={{ color: palette.ink, flexShrink: 1 }}>{label}</AppText>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F7F9FC' },
-
   // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: '#FFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    paddingBottom: 14,
   },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F5F5F5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitleBlock: { flex: 1, alignItems: 'center' },
-  headerCity: { fontSize: 18, fontWeight: '700', color: '#222' },
-  headerSub: { fontSize: 12, color: '#999', marginTop: 1 },
+  headerTitleBlock: { flex: 1, minWidth: 0, alignItems: 'center', paddingHorizontal: 8 },
 
-  scroll: { flex: 1 },
-  scrollContent: { padding: 16 },
+  scroll: { flex: 1, backgroundColor: 'transparent' },
+  scrollContent: { paddingBottom: TAB_BAR_INSET },
 
   // Boş durum
   emptyBox: { alignItems: 'center', paddingTop: 80 },
-  emptyText: { marginTop: 16, fontSize: 15, color: '#CCC' },
+  emptyText: { marginTop: 16 },
 
   // Üniversite Kartı
-  uniCard: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    marginBottom: 12,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#ECECEC',
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-  },
-  uniRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-  },
+  uniCard: { marginBottom: 12, padding: 0, overflow: 'hidden' },
+  uniRow: { flexDirection: 'row', alignItems: 'center', padding: 14 },
   uniIconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: '#EEF7F9',
+    borderRadius: 14,
+    borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
-  uniTextBlock: { flex: 1 },
-  uniName: { fontSize: 14, fontWeight: '700', color: '#2D2D2D', marginBottom: 2 },
-  uniMeta: { fontSize: 12, color: '#AAA' },
+  uniTextBlock: { flex: 1, minWidth: 0 },
   uniRight: { alignItems: 'center', marginLeft: 8 },
-  deptCount: { fontSize: 11, color: '#AEC6CF', fontWeight: '600', marginBottom: 2 },
 
   // Bölümler
   deptsContainer: {
-    backgroundColor: '#FAFCFE',
     borderTopWidth: 1,
-    borderTopColor: '#F0F0F0',
     paddingHorizontal: 14,
     paddingTop: 4,
     paddingBottom: 4,
   },
-  noDeptText: { fontSize: 13, color: '#CCC', paddingVertical: 12, textAlign: 'center' },
+  noDeptText: { paddingVertical: 12, textAlign: 'center' },
   deptRow: {
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F4F8',
   },
-  deptName: { fontSize: 13, fontWeight: '600', color: '#333', marginBottom: 8 },
+  deptName: { fontSize: 13, marginBottom: 8 },
   deptDetails: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 
   // Badge
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EEF7F9',
-    borderRadius: 20,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    maxWidth: '100%',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
-  badgeText: { fontSize: 11, color: '#555', fontWeight: '500' },
 });
 
 export default CityUniversitiesScreen;

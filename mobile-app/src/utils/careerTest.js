@@ -1,4 +1,4 @@
-import api from '../screens/api';
+import { api } from '../screens/api';
 import { personalityQuestions } from '../data/questions';
 
 /**
