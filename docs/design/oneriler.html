@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OwnWay görsel yön önerileri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--pg:#F3F4F6;--pgx:#14161A;--pgm:#4B5563;--pgc:#fff;--pgl:#D5D8DE;--pga:#1D4ED8}
+html[data-mode=dark]{--pg:#0F1115;--pgx:#F3F4F6;--pgm:#A7ADB8;--pgc:#181B21;--pgl:#2C313A;--pga:#8AB4FF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pg);color:var(--pgx);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--pgm);margin:22px 0 8px}
+p{margin:0 0 10px}.mu{color:var(--pgm)}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+button.tg{font:600 14px Inter;border:1.5px solid var(--pgx);background:var(--pgc);color:var(--pgx);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px}
+.ref{background:var(--pgc);border:1px dashed var(--pgl);border-radius:12px;padding:10px 14px;margin:16px 0 8px;font-size:14px}
+nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+nav.toc a{color:var(--pga);font-weight:600;text-decoration:none;border:1px solid var(--pgl);padding:8px 14px;border-radius:999px;background:var(--pgc)}
+section.dir{margin-top:56px;padding-top:28px;border-top:2px solid var(--pgx)}
+.num{font:700 13px Inter;color:var(--pgm);letter-spacing:.1em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--pgc);border:1px solid var(--pgl);border-radius:14px;padding:14px 16px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.35;border:1px solid rgba(128,128,128,.35)}
+.sw b{display:block;font-size:12px}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.phones{display:flex;gap:28px;overflow-x:auto;padding:18px 4px 26px;scroll-snap-type:x proximity}
+.phones figure{margin:0;flex:0 0 auto;scroll-snap-align:start}
+.phones figcaption{text-align:center;font-size:13px;color:var(--pgm);margin-top:10px}
+table{width:100%;border-collapse:collapse;background:var(--pgc);border:1px solid var(--pgl);font-size:14px}
+th,td{border:1px solid var(--pgl);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--pg)}
+.tw{overflow-x:auto}
+.rec{border:2px solid var(--pgx);border-radius:14px;padding:16px 18px;background:var(--pgc);margin-top:18px}
+
+/* ===== phone frame ===== */
+.ph{width:300px;height:620px;border-radius:40px;border:8px solid #0b0b0d;box-shadow:0 18px 40px rgba(0,0,0,.28);overflow:hidden;position:relative;background:var(--bg);color:var(--tx)}
+.sb{height:28px;display:flex;justify-content:space-between;align-items:center;padding:6px 20px 0;font:600 11px Inter;position:relative;z-index:3}
+.sb i{display:inline-block;width:14px;height:8px;border:1.5px solid currentColor;border-radius:2px;margin-left:4px;vertical-align:-1px}
+.scr{position:absolute;inset:28px 0 0 0;display:flex;flex-direction:column;padding:12px 18px 0}
+.tab{margin-top:auto;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 6px 14px}
+.tab span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;min-width:48px}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== A: Kağıt & Mürekkep ===== */
+.dA{--bg:#F5EFE3;--sf:#FFFBF2;--tx:#1B2340;--mu:#555B72;--ac:#B4390F;--on:#FFFFFF;--ln:#D9CFBA;--ok:#1F6B4A;--hl:#F2C94C;font-family:Inter,sans-serif}
+html[data-mode=dark] .dA{--bg:#14172A;--sf:#1D2138;--tx:#F3ECDD;--mu:#A9AEC4;--ac:#F08A5D;--on:#14172A;--ln:#343A5C;--ok:#6FD3A2;--hl:#E9C46A}
+.dA .serif{font-family:Fraunces,Georgia,serif}
+.dA .kick{font:700 10px Inter;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.dA .tab{border-top:1.5px solid var(--tx);margin:auto -18px 0;background:var(--bg)}
+.dA .tab span{color:var(--mu)}.dA .tab span.on{color:var(--tx)}
+.dA .tab span::before{content:"";height:3px;margin-bottom:3px}
+.dA .tab span.on::before{width:22px;background:var(--ac)}
+.dA .btn{background:var(--ac);color:var(--on);font:700 15px Inter;text-align:center;padding:14px;border-radius:4px;min-height:48px}
+.dA .ul{border-bottom:1.5px solid var(--tx);padding:6px 0 8px;font-size:15px;color:var(--tx)}
+.dA .ul small{display:block;font:700 10px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-bottom:2px}
+.dA .row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);font-size:13px}
+.dA .bar{height:4px;background:var(--ln);margin-top:5px}.dA .bar i{display:block;height:100%;background:var(--ac)}
+.dA .opt{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1.5px solid var(--tx);border-radius:4px;margin-bottom:8px;font-size:14px;background:var(--sf);min-height:44px}
+.dA .opt b{font:800 16px Fraunces,serif;width:18px}
+.dA .opt.sel{background:var(--tx);color:var(--bg)}
+.dA .opt.sel b{color:var(--hl)}
+
+/* ===== B: Gece Rotası (koyu öncelikli) ===== */
+.dB{--bg:#0D0A1F;--sf:#1A1536;--sf2:#241D4A;--tx:#F4F1FF;--mu:#B3ABD9;--ln:rgba(196,181,253,.28);--g1:#7C3AED;--g2:#BE185D;--hl:#FBBF24;--ac:#C4B5FD;--glow:rgba(124,58,237,.35);font-family:'DM Sans',sans-serif;
+ background:radial-gradient(120% 60% at 90% -10%,var(--glow),transparent 60%),radial-gradient(90% 50% at -10% 100%,rgba(190,24,93,.22),transparent 60%),var(--bg)}
+html[data-mode=light] .dB{--bg:#F4F1FF;--sf:#FFFFFF;--sf2:#ECE6FF;--tx:#1E1647;--mu:#5B5385;--ln:rgba(109,40,217,.22);--g1:#6D28D9;--g2:#BE185D;--hl:#92400E;--ac:#6D28D9;--glow:rgba(109,40,217,.22)}
+.dB .hd{font-family:Sora,sans-serif;margin:0}
+.dB .card2{background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:14px;box-shadow:0 8px 24px var(--glow)}
+.dB .btn{background:linear-gradient(100deg,var(--g1),var(--g2));color:#fff;font:700 15px Sora;text-align:center;padding:14px;border-radius:999px;box-shadow:0 8px 22px var(--glow);min-height:48px}
+.dB .tab{background:var(--sf);border-top:1px solid var(--ln);margin:auto -18px 0}
+.dB .tab span{color:var(--mu)}.dB .tab span.on{color:var(--ac)}
+.dB .tab span::before{content:"";height:6px}
+.dB .tab span.on::before{width:5px;height:5px;border-radius:50%;background:var(--hl);box-shadow:0 0 10px var(--hl);margin-bottom:1px}
+.dB .inp{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:10px;min-height:48px}
+.dB .inp small{display:block;font-size:11px;color:var(--mu);margin-bottom:1px}
+.dB .chip{display:flex;gap:12px;align-items:center;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:12px 14px;margin-bottom:8px;font-size:14px;min-height:44px}
+.dB .chip i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ac);flex:none}
+.dB .chip.sel{background:var(--sf2);border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 6px 20px var(--glow)}
+.dB .chip.sel i{background:radial-gradient(circle,var(--ac) 45%,transparent 50%)}
+.dB .ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--g1) 0 50%,var(--g2) 50% 86%,var(--ln) 0);flex:none}
+.dB .ring>div{width:76px;height:76px;border-radius:50%;background:var(--sf);display:grid;place-items:center;text-align:center}
+.dB .pill{height:6px;border-radius:9px;background:var(--ln);overflow:hidden;margin-top:5px}.dB .pill i{display:block;height:100%;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:9px}
+
+/* ===== C: Etiket ===== */
+.dC{--bg:#FFF7D6;--sf:#FFFFFF;--tx:#111111;--mu:#4A4A4A;--bd:#111111;--sh:#111111;--pri:#2B3BE8;--onp:#FFFFFF;--pk:#FF7AB2;--lm:#B8F34A;font-family:'Space Grotesk',sans-serif}
+html[data-mode=dark] .dC{--bg:#14131A;--sf:#1F1E28;--tx:#FFFFFF;--mu:#B9B7C9;--bd:#FFFFFF;--sh:#FFD93D;--pri:#FFD93D;--onp:#14131A;--pk:#FF7AB2;--lm:#7CF0C4}
+.dC .bx{background:var(--sf);border:2.5px solid var(--bd);border-radius:16px;box-shadow:4px 4px 0 var(--sh)}
+.dC .btn{background:var(--pri);color:var(--onp);font:700 16px 'Bricolage Grotesque';text-align:center;padding:13px;border:2.5px solid var(--bd);border-radius:14px;box-shadow:4px 4px 0 var(--sh);min-height:48px}
+.dC .tab{background:var(--sf);border-top:2.5px solid var(--bd);margin:auto -18px 0}
+.dC .tab span{color:var(--tx);padding:3px 7px;border-radius:10px;border:2px solid transparent}
+.dC .tab span.on{background:var(--pri);color:var(--onp);border-color:var(--bd);box-shadow:2px 2px 0 var(--sh)}
+.dC .hd{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;margin:0;letter-spacing:-.02em}
+.dC .inp{background:var(--sf);border:2.5px solid var(--bd);border-radius:12px;padding:9px 12px;font-size:14px;margin-bottom:10px;min-height:48px}
+.dC .inp small{display:block;font-size:11px;font-weight:700;color:var(--mu)}
+.dC .stk{display:inline-block;font:700 11px 'Space Grotesk';padding:3px 9px;border:2px solid var(--bd);border-radius:999px;background:var(--lm);color:#111;transform:rotate(-3deg)}
+.dC .stk.pk{background:var(--pk);transform:rotate(2deg)}
+.dC .seg{display:flex;gap:3px;margin-top:5px}.dC .seg i{flex:1;height:10px;border:2px solid var(--bd);border-radius:4px}.dC .seg i.f{background:var(--pri)}
+.dC .sc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.dC .sc div{aspect-ratio:1;border:2.5px solid var(--bd);border-radius:12px;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque';background:var(--sf);min-height:44px}
+.dC .sc div.sel{background:var(--lm);color:#111;box-shadow:3px 3px 0 var(--sh);transform:translate(-1px,-1px)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></symbol>
+<symbol id="i-test" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+</svg>
+
+<div class="wrap">
+<div class="top">
+ <div>
+  <h1>OwnWay: 3 görsel yön önerisi</h1>
+  <p class="mu">Onay için hazırlandı. Hiçbir uygulama dosyası değiştirilmedi. Mockup'lardaki şehir, bölüm ve skorlar örnek veridir (Ankara 86 = 0,5×90 + 0,3×80 + 0,2×85).</p>
+ </div>
+ <button class="tg" id="tg" type="button">Açık / koyu değiştir</button>
+</div>
+<div class="ref"><b>Mevcut referans (4.):</b> Nane Cam / Çam Gecesi, nane-limon yeşili, beyaz cam kartlar, havada duran koyu kapsül menü, Owi yol işareti karakteri. Bu sayfadaki üç yön bundan bilerek ayrılıyor.</div>
+<nav class="toc"><a href="#a">A. Kâğıt &amp; Mürekkep</a><a href="#b">B. Gece Rotası</a><a href="#c">C. Etiket</a><a href="#kars">Karşılaştırma</a></nav>
+
+<!-- ============ A ============ -->
+<section class="dir" id="a">
+ <div class="num">YÖN A</div>
+ <h2>Kâğıt &amp; Mürekkep</h2>
+ <p><b>Felsefe.</b> Tercih yapmak ciddi bir iştir; OwnWay bunu telaşlı bir oyun gibi değil, iyi basılmış bir rehber kitap gibi, sakin ve güven veren bir dille sunar. Sıcak kâğıt zemin, lacivert mürekkep ve tek bir kiremit vurgusu, büyük serif başlıklar ve ince çizgilerle karar anına odak sağlar.</p>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Renk token'ları (açık / koyu)</h3>
+   <div class="sw">
+    <div style="background:#F5EFE3;color:#1B2340"><b>bg</b>#F5EFE3 / #14172A</div>
+    <div style="background:#FFFBF2;color:#1B2340"><b>surface</b>#FFFBF2 / #1D2138</div>
+    <div style="background:#1B2340;color:#F5EFE3"><b>ink (metin)</b>#1B2340 / #F3ECDD</div>
+    <div style="background:#F5EFE3;color:#555B72"><b>muted</b>#555B72 / #A9AEC4</div>
+    <div style="background:#B4390F;color:#fff"><b>accent</b>#B4390F / #F08A5D</div>
+    <div style="background:#D9CFBA;color:#1B2340"><b>line</b>#D9CFBA / #343A5C</div>
+    <div style="background:#FFFBF2;color:#1F6B4A"><b>success</b>#1F6B4A / #6FD3A2</div>
+    <div style="background:#F2C94C;color:#1B2340"><b>highlight</b>#F2C94C / #E9C46A</div>
+   </div>
+   <p class="mu" style="font-size:13px;margin-top:8px">Kontrast: metin/zemin 13,5 / 15,1; muted 5,9 / 8,0; beyaz üstü accent buton 5,9; koyuda accent buton 7,2. "line" yalnızca süs, metin taşımaz.</p></div>
+  <div class="card"><h3 style="margin-top:0">Yazı tipi ve bileşen dili</h3>
+   <ul><li><b>Başlık:</b> Fraunces (serif, 600-800, italik vurgu). <b>Gövde:</b> Inter.</li>
+   <li><b>Kart:</b> kart yok; ince 1px ayraç çizgileri ve boşluk, gölge yok. Köşe 4px.</li>
+   <li><b>Buton:</b> dolu kiremit dikdörtgen, 4px köşe. Alan: sadece alt çizgi, üstte küçük büyük harf etiket.</li>
+   <li><b>Menü:</b> tam genişlik, üstte 1.5px çizgi, aktif sekmede kiremit işaret çizgisi.</li>
+   <li><b>Karakter:</b> "Mühür", pusula damgası. Boş durum, onay ve başarı ekranlarında; yüz yok, ciddi ve sıcak.</li>
+   <li><b>İkon:</b> 1.8px çizgi ikon, yuvarlak uçlar.</li></ul></div>
+ </div>
+ <div class="phones">
+  <figure><div class="ph dA"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:22px">
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--tx)" stroke-width="2"/><circle cx="32" cy="32" r="23" fill="none" stroke="var(--tx)" stroke-width="1" stroke-dasharray="2 3"/><path d="M32 10l7 22-7 4-7-4z" fill="var(--ac)"/><path d="M32 54l-7-22 7-4 7 4z" fill="var(--tx)"/><circle cx="32" cy="32" r="3" fill="var(--bg)"/></svg>
+    <div class="serif" style="font-size:38px;font-weight:800;letter-spacing:-.03em;margin-top:14px;line-height:1">OwnWay</div>
+    <div class="serif" style="font-style:italic;font-size:16px;color:var(--mu);margin:6px 0 30px">Tercihini şansa bırakma.</div>
+    <div class="ul" style="margin-bottom:16px"><small>E-posta</small>ayse@ornek.com</div>
+    <div class="ul" style="margin-bottom:26px"><small>Şifre</small>••••••••</div>
+    <div class="btn">Giriş yap</div>
+    <div style="text-align:center;font-size:13px;margin-top:16px;color:var(--mu)">Hesabın yok mu? <b style="color:var(--tx);text-decoration:underline;text-decoration-color:var(--ac);text-underline-offset:3px">Kayıt ol</b></div>
+   </div></div><figcaption>A · Giriş</figcaption></figure>
+
+  <figure><div class="ph dA"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:8px">
+    <div class="kick">Senin haritan · örnek veri</div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:4px">
+     <div class="serif" style="font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1">Ankara</div>
+     <div class="serif" style="font-size:44px;font-weight:800;color:var(--ac);line-height:1">%86</div></div>
+    <div style="margin:10px 0 4px;font-size:12px;color:var(--mu)">uyum skoru</div>
+    <div class="row" style="grid-template-columns:1fr auto"><div><b>Kişilik</b> <span style="color:var(--mu)">· ağırlık %50</span><div class="bar"><i style="width:90%"></i></div></div><b class="serif" style="font-size:18px">90</b></div>
+    <div class="row" style="grid-template-columns:1fr auto"><div><b>Şehir &amp; bütçe</b> <span style="color:var(--mu)">· %30</span><div class="bar"><i style="width:80%"></i></div></div><b class="serif" style="font-size:18px">80</b></div>
+    <div class="row" style="grid-template-columns:1fr auto"><div><b>Akademik</b> <span style="color:var(--mu)">· %20</span><div class="bar"><i style="width:85%"></i></div></div><b class="serif" style="font-size:18px">85</b></div>
+    <div style="border-left:3px solid var(--hl);padding:2px 0 2px 10px;margin:10px 0 6px;font:italic 500 13px/1.45 Fraunces,serif">Araştırmacı ve Analitik yönün baskın; Ankara'daki üniversiteler bu profile ve aylık bütçene uyuyor.</div>
+    <div class="kick" style="margin-top:6px">Önerilen bölümler</div>
+    <div class="row"><b class="serif">01</b><span>Bilgisayar Müh.</span><b style="color:var(--ok)">%91</b></div>
+    <div class="row"><b class="serif">02</b><span>Yazılım Müh.</span><b style="color:var(--ok)">%88</b></div>
+    <div class="tab"><span><svg><use href="#i-home"/></svg>Ana</span><span><svg><use href="#i-map"/></svg>Harita</span><span class="on"><svg><use href="#i-test"/></svg>Sonuç</span><span><svg><use href="#i-list"/></svg>Tercih</span><span><svg><use href="#i-user"/></svg>Profil</span></div>
+   </div></div><figcaption>A · Öneri sonucu</figcaption></figure>
+
+  <figure><div class="ph dA"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="kick">İlgi envanteri</div><div class="serif" style="font-weight:800;font-size:15px">7 <span style="color:var(--mu);font-weight:500">/ 48</span></div></div>
+    <div style="height:3px;background:var(--ln);margin:8px 0 26px"><i style="width:14.5%;height:100%;background:var(--tx);display:block"></i></div>
+    <div class="serif" style="font-size:27px;font-weight:600;line-height:1.18;letter-spacing:-.02em">Bozulan bir elektronik cihazı <i style="color:var(--ac)">söküp</i> nasıl çalıştığını anlamaya çalışmak.</div>
+    <div style="font-size:12px;color:var(--mu);margin:12px 0 16px">Bu aktiviteyi yapmaktan ne kadar keyif alırsın?</div>
+    <div class="opt"><b>1</b>Hiç hoşlanmam</div>
+    <div class="opt"><b>2</b>Pek hoşlanmam</div>
+    <div class="opt"><b>3</b>Fark etmez</div>
+    <div class="opt sel"><b>4</b>Hoşlanırım</div>
+    <div class="opt"><b>5</b>Çok hoşlanırım</div>
+    <div style="display:flex;justify-content:space-between;font:700 13px Inter;margin-top:6px"><span style="color:var(--mu)">← Önceki</span><span style="color:var(--ac)">Sonraki →</span></div>
+   </div></div><figcaption>A · Test sorusu</figcaption></figure>
+ </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="dir" id="b">
+ <div class="num">YÖN B</div>
+ <h2>Gece Rotası</h2>
+ <p><b>Felsefe.</b> Geleceğini keşfetmek bir yıldız haritasına bakmak gibi hissettirmeli: karanlık zemin, mor-pembe aurora geçişleri ve parlayan skorlar. Koyu tema birincil (gece çalışan lise sonlar için); açık tema aynı gradyanları lavanta beyazı üzerinde taşır. Sağ üstteki düğme ile açık/koyu görünüm değişir.</p>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Renk token'ları (koyu / açık)</h3>
+   <div class="sw">
+    <div style="background:#0D0A1F;color:#F4F1FF"><b>bg</b>#0D0A1F / #F4F1FF</div>
+    <div style="background:#1A1536;color:#F4F1FF"><b>surface</b>#1A1536 / #FFFFFF</div>
+    <div style="background:#241D4A;color:#F4F1FF"><b>surface-2</b>#241D4A / #ECE6FF</div>
+    <div style="background:#0D0A1F;color:#B3ABD9"><b>muted</b>#B3ABD9 / #5B5385</div>
+    <div style="background:linear-gradient(100deg,#7C3AED,#BE185D);color:#fff"><b>gradient</b>#7C3AED→#BE185D (açık: #6D28D9→#BE185D)</div>
+    <div style="background:#1A1536;color:#C4B5FD"><b>accent metin</b>#C4B5FD / #6D28D9</div>
+    <div style="background:#1A1536;color:#FBBF24"><b>highlight</b>#FBBF24 / #92400E</div>
+    <div style="background:#1A1536;color:#F4F1FF;border-color:#C4B5FD"><b>line</b>rgba(196,181,253,.28)</div>
+   </div>
+   <p class="mu" style="font-size:13px;margin-top:8px">Kontrast: metin 17,5 / 15,0; muted 9,0 / 6,3; beyaz üstü gradyanın en zayıf ucu 5,7, pembe uç 6,0; vurgu metni 9,4 / 7,1.</p></div>
+  <div class="card"><h3 style="margin-top:0">Yazı tipi ve bileşen dili</h3>
+   <ul><li><b>Başlık:</b> Sora (geometrik, 600-800). <b>Gövde:</b> DM Sans.</li>
+   <li><b>Kart:</b> 22px yuvarlak, 1px yarı saydam mor kenar, renkli yumuşak parıltı gölgesi.</li>
+   <li><b>Buton:</b> tam yuvarlak hap, mor-pembe gradyan, altında parıltı.</li>
+   <li><b>Skor:</b> halka grafik, uyum % merkezde.</li>
+   <li><b>Menü:</b> tam genişlik yüzey; aktif sekmede altın nokta parıltısı.</li>
+   <li><b>Karakter:</b> "Nova", yüzü olan dört köşeli yıldız; yol gösterir.</li>
+   <li><b>İkon:</b> ince çizgi; aktifte parıltılı nokta.</li></ul></div>
+ </div>
+ <div class="phones">
+  <figure><div class="ph dB"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:20px">
+    <svg width="74" height="74" viewBox="0 0 80 80" aria-hidden="true"><defs><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs><path d="M40 4c3 20 9 30 34 36-25 6-31 16-34 36-3-20-9-30-34-36C31 34 37 24 40 4z" fill="url(#gb)"/><circle cx="32" cy="38" r="3.4" fill="#fff"/><circle cx="48" cy="38" r="3.4" fill="#fff"/><path d="M33 47q7 6 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <div class="hd" style="font-size:32px;font-weight:800;margin-top:12px;letter-spacing:-.03em">OwnWay</div>
+    <div style="color:var(--mu);font-size:14px;margin:4px 0 26px">Yıldızların seni nereye götürdüğünü gör.</div>
+    <div class="inp"><small>E-posta</small>ayse@ornek.com</div>
+    <div class="inp"><small>Şifre</small>••••••••</div>
+    <div class="btn" style="margin-top:14px">Giriş yap</div>
+    <div style="text-align:center;font-size:13px;margin-top:16px;color:var(--mu)">Hesabın yok mu? <b style="color:var(--ac)">Kayıt ol</b></div>
+   </div></div><figcaption>B · Giriş</figcaption></figure>
+
+  <figure><div class="ph dB"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:8px">
+    <div style="font-size:12px;color:var(--mu)">Senin için en uyumlu şehir · örnek veri</div>
+    <div class="card2" style="margin:8px 0 10px;display:flex;gap:14px;align-items:center">
+     <div class="ring"><div><div><div class="hd" style="font-size:24px;font-weight:800;line-height:1">86<span style="font-size:13px">%</span></div><div style="font-size:9px;color:var(--mu)">uyum</div></div></div></div>
+     <div><div class="hd" style="font-size:24px;font-weight:700">Ankara</div><div style="font-size:12px;color:var(--mu);line-height:1.35">Kişilik ve bütçen bu şehirle örtüşüyor.</div></div></div>
+    <div class="card2" style="padding:12px 14px">
+     <div style="display:flex;justify-content:space-between;font-size:13px"><span>Kişilik <span style="color:var(--mu)">%50</span></span><b>90</b></div><div class="pill"><i style="width:90%"></i></div>
+     <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:9px"><span>Şehir &amp; bütçe <span style="color:var(--mu)">%30</span></span><b>80</b></div><div class="pill"><i style="width:80%"></i></div>
+     <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:9px"><span>Akademik <span style="color:var(--mu)">%20</span></span><b>85</b></div><div class="pill"><i style="width:85%"></i></div></div>
+    <div style="font-size:12px;line-height:1.45;margin:10px 2px 8px"><b style="color:var(--hl)">Neden?</b> Analitik yönün güçlü, bu şehirde güçlü mühendislik programları var.</div>
+    <div style="display:flex;gap:8px"><div class="card2" style="flex:1;padding:10px;font-size:12px;box-shadow:none">Bilgisayar Müh.<br><b class="hd" style="font-size:18px;color:var(--ac)">%91</b></div><div class="card2" style="flex:1;padding:10px;font-size:12px;box-shadow:none">Yazılım Müh.<br><b class="hd" style="font-size:18px;color:var(--ac)">%88</b></div></div>
+    <div class="tab"><span><svg><use href="#i-home"/></svg>Ana</span><span><svg><use href="#i-map"/></svg>Harita</span><span class="on"><svg><use href="#i-test"/></svg>Sonuç</span><span><svg><use href="#i-list"/></svg>Tercih</span><span><svg><use href="#i-user"/></svg>Profil</span></div>
+   </div></div><figcaption>B · Öneri sonucu</figcaption></figure>
+
+  <figure><div class="ph dB"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:10px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mu)"><span>İlgi envanteri</span><b style="color:var(--tx)">7 / 48</b></div>
+    <div style="display:flex;align-items:center;margin:12px 0 22px"><i style="width:9px;height:9px;border-radius:50%;background:var(--hl);box-shadow:0 0 10px var(--hl)"></i><i style="flex:.14;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2))"></i><i style="flex:.86;height:2px;background:var(--ln)"></i><i style="width:9px;height:9px;border-radius:50%;border:2px solid var(--ln)"></i></div>
+    <div class="hd" style="font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.02em">Bozulan bir elektronik cihazı söküp nasıl çalıştığını anlamaya çalışmak.</div>
+    <div style="font-size:12px;color:var(--mu);margin:10px 0 14px">Bu aktiviteyi yapmaktan ne kadar keyif alırsın?</div>
+    <div class="chip"><i></i>Hiç hoşlanmam</div>
+    <div class="chip"><i></i>Pek hoşlanmam</div>
+    <div class="chip"><i></i>Fark etmez</div>
+    <div class="chip sel"><i></i><b>Hoşlanırım</b></div>
+    <div class="chip"><i></i>Çok hoşlanırım</div>
+    <div style="display:flex;gap:10px;margin-top:6px"><div class="card2" style="flex:0 0 52px;height:48px;display:grid;place-items:center;box-shadow:none;padding:0">←</div><div class="btn" style="flex:1">Sonraki</div></div>
+   </div></div><figcaption>B · Test sorusu</figcaption></figure>
+ </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="dir" id="c">
+ <div class="num">YÖN C</div>
+ <h2>Etiket</h2>
+ <p><b>Felsefe.</b> Tercih stresi yeterince ağır; OwnWay onu yapışkan not, çıkartma ve kalın çerçeveli kartlarla hafifletir: net, cesur ve gençlere ait. Her şey tek bakışta okunur, her buton dokunulacak kadar büyük ve göze çarpar.</p>
+ <div class="grid2">
+  <div class="card"><h3 style="margin-top:0">Renk token'ları (açık / koyu)</h3>
+   <div class="sw">
+    <div style="background:#FFF7D6;color:#111"><b>bg</b>#FFF7D6 / #14131A</div>
+    <div style="background:#FFFFFF;color:#111"><b>surface</b>#FFFFFF / #1F1E28</div>
+    <div style="background:#111;color:#fff"><b>ink + çerçeve</b>#111111 / #FFFFFF</div>
+    <div style="background:#FFF7D6;color:#4A4A4A"><b>muted</b>#4A4A4A / #B9B7C9</div>
+    <div style="background:#2B3BE8;color:#fff"><b>primary</b>#2B3BE8 / #FFD93D</div>
+    <div style="background:#FF7AB2;color:#111"><b>pink</b>#FF7AB2 (iki modda)</div>
+    <div style="background:#B8F34A;color:#111"><b>lime / mint</b>#B8F34A / #7CF0C4</div>
+    <div style="background:#FFD93D;color:#14131A"><b>sert gölge (koyu)</b>#FFD93D</div>
+   </div>
+   <p class="mu" style="font-size:13px;margin-top:8px">Kontrast: metin 17,6 / 18,5; muted 8,2 / 9,4; beyaz üstü kobalt buton 7,3; koyuda sarı üstü koyu metin 13,4; pembe ve lime üstü koyu metin 7,8 / 14,4.</p></div>
+  <div class="card"><h3 style="margin-top:0">Yazı tipi ve bileşen dili</h3>
+   <ul><li><b>Başlık:</b> Bricolage Grotesque (800, sıkı). <b>Gövde/etiket:</b> Space Grotesk.</li>
+   <li><b>Kart:</b> 2.5px siyah (koyuda beyaz) çerçeve, 16px köşe, sert ofsetli gölge (blur yok).</li>
+   <li><b>Buton:</b> dolu kobalt (koyuda sarı), kalın çerçeve; basınca gölge kaybolur.</li>
+   <li><b>Skor:</b> bölmeli kalın barlar, hafif eğik çıkartma etiketler.</li>
+   <li><b>Menü:</b> tam genişlik, kalın üst çizgi; aktif sekme dolu blok.</li>
+   <li><b>Karakter:</b> "Okçuk", yüzlü imleç oku; ipucu verir, yönlendirir.</li>
+   <li><b>İkon:</b> kalın 2px çizgi, renkli blok içinde.</li></ul></div>
+ </div>
+ <div class="phones">
+  <figure><div class="ph dC"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:18px">
+    <div style="display:flex;align-items:flex-end;gap:10px">
+     <svg width="62" height="70" viewBox="0 0 62 70" aria-hidden="true"><path d="M6 5l48 26-20 6-8 22z" fill="var(--pri)" stroke="var(--bd)" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="26" r="2.6" fill="var(--onp)"/><circle cx="36" cy="30" r="2.6" fill="var(--onp)"/><path d="M27 33q4 3 8 0" stroke="var(--onp)" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+     <span class="stk pk">lise sonlar için</span></div>
+    <div class="hd" style="font-size:46px;line-height:1;margin:12px 0 4px">OwnWay</div>
+    <div style="font-size:15px;color:var(--mu);margin-bottom:22px">Senin yolun, senin kararın.</div>
+    <div class="inp"><small>E-POSTA</small>ayse@ornek.com</div>
+    <div class="inp"><small>ŞİFRE</small>••••••••</div>
+    <div class="btn" style="margin-top:14px">Giriş yap</div>
+    <div style="text-align:center;font-size:13px;margin-top:20px;color:var(--mu)">Hesabın yok mu? <b style="background:var(--lm);color:#111;padding:2px 7px;border-radius:6px;border:2px solid var(--bd)">Kayıt ol</b></div>
+   </div></div><figcaption>C · Giriş</figcaption></figure>
+
+  <figure><div class="ph dC"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:8px">
+    <span class="stk" style="align-self:flex-start">en uyumlu şehir · örnek</span>
+    <div class="bx" style="padding:12px 14px;margin:10px 0 12px;display:flex;justify-content:space-between;align-items:center;background:var(--pk);color:#111">
+     <div class="hd" style="font-size:34px">Ankara</div>
+     <div class="hd" style="font-size:44px;line-height:1">86<span style="font-size:20px">%</span></div></div>
+    <div class="bx" style="padding:10px 12px;font-size:13px;font-weight:700">
+     <div style="display:flex;justify-content:space-between"><span>Kişilik · %50</span><span>90</span></div><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+     <div style="display:flex;justify-content:space-between;margin-top:8px"><span>Şehir &amp; bütçe · %30</span><span>80</span></div><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+     <div style="display:flex;justify-content:space-between;margin-top:8px"><span>Akademik · %20</span><span>85</span></div><div class="seg"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div>
+    <div style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 8px">
+     <svg width="30" height="34" viewBox="0 0 62 70" aria-hidden="true" style="flex:none"><path d="M6 5l48 26-20 6-8 22z" fill="var(--pri)" stroke="var(--bd)" stroke-width="4" stroke-linejoin="round"/></svg>
+     <div style="font-size:12.5px;line-height:1.4"><b>Neden Ankara?</b> Analitik yönün baskın ve bütçene uygun, güçlü mühendislik programları var.</div></div>
+    <div style="display:flex;gap:8px"><div class="bx" style="flex:1;padding:8px 10px;font-size:12px;font-weight:700;box-shadow:3px 3px 0 var(--sh)">Bilgisayar Müh.<div class="hd" style="font-size:20px">%91</div></div><div class="bx" style="flex:1;padding:8px 10px;font-size:12px;font-weight:700;box-shadow:3px 3px 0 var(--sh)">Yazılım Müh.<div class="hd" style="font-size:20px">%88</div></div></div>
+    <div class="tab"><span><svg><use href="#i-home"/></svg>Ana</span><span><svg><use href="#i-map"/></svg>Harita</span><span class="on"><svg><use href="#i-test"/></svg>Sonuç</span><span><svg><use href="#i-list"/></svg>Tercih</span><span><svg><use href="#i-user"/></svg>Profil</span></div>
+   </div></div><figcaption>C · Öneri sonucu</figcaption></figure>
+
+  <figure><div class="ph dC"><div class="sb"><span>9:41</span><span>5G<i></i></span></div>
+   <div class="scr" style="padding-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="stk pk">İLGİ TESTİ</span><b style="font-size:14px">7 / 48</b></div>
+    <div class="seg" style="margin:8px 0 18px"><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bx" style="padding:16px 14px;background:var(--lm);color:#111"><div class="hd" style="font-size:24px;line-height:1.15">Bozulan bir elektronik cihazı söküp nasıl çalıştığını anlamaya çalışmak.</div></div>
+    <div style="font-size:12.5px;color:var(--mu);margin:14px 0 2px;font-weight:700">Ne kadar keyif alırsın?</div>
+    <div class="sc"><div>1</div><div>2</div><div>3</div><div class="sel">4</div><div>5</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu);font-weight:700;margin-bottom:16px"><span>Hiç hoşlanmam</span><span>Çok hoşlanırım</span></div>
+    <div style="display:flex;gap:10px"><div class="bx" style="flex:0 0 52px;height:48px;display:grid;place-items:center;font-weight:800;box-shadow:3px 3px 0 var(--sh)">←</div><div class="btn" style="flex:1">Sonraki</div></div>
+   </div></div><figcaption>C · Test sorusu</figcaption></figure>
+ </div>
+</section>
+
+<!-- ============ Karşılaştırma ============ -->
+<section class="dir" id="kars">
+ <h2>Karşılaştırma</h2>
+ <div class="tw"><table>
+  <tr><th></th><th>A · Kâğıt &amp; Mürekkep</th><th>B · Gece Rotası</th><th>C · Etiket</th></tr>
+  <tr><th>React Native uygulanabilirliği</th><td><b>Çok kolay.</b> Gölge, blur, gradyan yok; düz View + border. Özel font için expo-font (Fraunces, Inter). En hızlı, en az hata.</td><td><b>Orta.</b> expo-linear-gradient, halka için react-native-svg, blur için expo-blur (Android'de pahalı; yarı saydam yüzey önerilir). Renkli parıltı gölgesi Android'de elevation ile zayıf kalır.</td><td><b>Kolay.</b> Kalın border; sert gölge için blur'suz gölge yerine arkaya kaydırılmış ikinci View (iOS/Android aynı görünür). Bölmeli barlar basit View.</td></tr>
+  <tr><th>Erişilebilirlik / kontrast</th><td>Tüm metin çiftleri AA, çoğu AAA (en düşük 5,2:1). Çizgi ve boşlukla kurulan hiyerarşi okumayı rahatlatır.</td><td>Tüm metin çiftleri AA (en düşük 5,7:1). Risk: gradyan ve parıltı üstünde küçük metin; metin düz yüzeye konmalı.</td><td>En güçlü: çiftlerin çoğu 7:1 üzeri, kalın çerçeve, büyük dokunma alanları. Risk: çok renk; renk tek başına anlam taşımıyor (skorda sayı da var).</td></tr>
+  <tr><th>Marka kişiliği</th><td>Güvenilir, danışman, ciddi "rehber kitap". Veli ve okula güven verir; gençlere biraz kurumsal gelebilir.</td><td>Hayalperest, premium, "geleceğini keşfet". Duygusal ve akılda kalıcı; koyu ağırlıklı olduğundan gündüz kullanımda zayıf.</td><td>Enerjik, samimi, gence ait, ayırt edici. Stresi azaltır; ciddi karar konusunda fazla oyuncu görünme riski var.</td></tr>
+  <tr><th>Nane Cam'dan farkı</th><td>Sıcak kâğıt + serif + düz çizgi; cam ve kapsül yok.</td><td>Mor/pembe gradyan, koyu öncelik, yıldız karakteri.</td><td>Sarı/kobalt, kalın çerçeve ve sert gölge, çıkartma dili.</td></tr>
+ </table></div>
+ <div class="rec"><h2 style="font-size:20px">Önerim: C · Etiket</h2>
+  <p>Hedef kitle lise sonlar ve adaylar; en güçlü ayrışma ve marka kişiliği C'de, uygulama maliyeti düşük (blur ve gradyan yok, Android/iOS'ta aynı görünür) ve kontrast en yüksek. Karar ekranlarının ciddiyeti için öneri sonucu sayfasında A'nın sakin tipografik hiyerarşisini (büyük sayı, ince ayraç) C ile harmanlamak iyi bir ikinci adım olur. "Güvenilir danışman" imajı öncelikliyse A; "duygusal ve premium" öncelikliyse B seçilmeli.</p></div>
+</section>
+</div>
+<script>
+(function(){var h=document.documentElement,m='light';try{if(matchMedia('(prefers-color-scheme: dark)').matches)m='dark'}catch(e){}
+h.setAttribute('data-mode',m);
+document.getElementById('tg').addEventListener('click',function(){m=m==='dark'?'light':'dark';h.setAttribute('data-mode',m)})})();
+</script>
+</body>
+</html>

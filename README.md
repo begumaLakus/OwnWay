@@ -3,8 +3,8 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Research-T%C3%9CB%C4%B0TAK%202209--A%20Candidate-blue?style=for-the-badge" alt="TÜBİTAK 2209-A">
   <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
-  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/React%20Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React Native">
 </p>
 
 **OwnWay** is an AI-driven holistic decision support system designed to model **Person-Environment (P-E) Fit** in higher education choices and career planning. Unlike traditional ranking-based systems, OwnWay integrates academic performance with psychometric data and socio-economic preferences to minimize academic dissatisfaction and optimize student success.
@@ -48,10 +48,10 @@ The system follows a modular architecture as defined in the **Preliminary Design
 
 | Layer | Technology |
 | :--- | :--- |
-| **Backend** | Node.js & Express.js (RESTful API) |
-| **Database** | MongoDB (Flexible NoSQL datasets) |
-| **Frontend** | React.js & Vite (High-performance UI) |
-| **AI/ML** | Custom scoring algorithms & Data analysis scripts |
+| **Backend** | Node.js, Fastify 5, TypeScript, Zod (RESTful API) |
+| **Database** | PostgreSQL (Neon) with Prisma ORM |
+| **Mobile App** | React Native & Expo (`mobile-app/`) |
+| **AI/ML** | Custom scoring algorithms (cosine similarity, RIASEC) & data analysis scripts |
 
 ---
 
@@ -60,19 +60,26 @@ The system follows a modular architecture as defined in the **Preliminary Design
 > [!NOTE]  
 > This project is currently in the **active development phase**.
 
-### 1. Prerequisites
-- Node.js (v18.x+)
-- PostgreSQL (Local or Atlas)
+**Prerequisites:** Node.js 18+ and a PostgreSQL database (Neon recommended).
 
-### 2. Initial Setup
 ```bash
-# Clone the repository
-git clone [https://github.com/begumaLakus/OwnWay.git](https://github.com/begumaLakus/OwnWay.git)
+git clone https://github.com/begumaLakus/OwnWay.git
+cd OwnWay
 
-# Navigate to backend (Coming Soon)
-cd OwnWay/backend
+# Backend
 npm install
+cp .env.example .env     # fill in DATABASE_URL and JWT_SECRET
+npx prisma generate
+npm run dev              # http://localhost:3000
+
+# Mobile app
+cd mobile-app
+npm install
+cp .env.example .env     # EXPO_PUBLIC_API_URL=http://<your-ip>:3000/api
+npx expo start
 ```
+
+For environment variables, the API reference and security notes see [docs/GELISTIRICI-REHBERI.md](docs/GELISTIRICI-REHBERI.md) (Turkish).
 
 ## 👥 Contributors
 

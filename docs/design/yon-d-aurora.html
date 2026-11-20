@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OwnWay · Yön D · Aurora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f3f1ee;--page-ink:#1c1a1d;--page-mute:#5d5860}
+@media (prefers-color-scheme:dark){:root{--page:#121116;--page-ink:#f1eef3;--page-mute:#aaa4b2}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);color:var(--page-ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.5;padding:32px 16px 80px}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(34px,5vw,56px);line-height:1.05}
+.lead{color:var(--page-mute);max-width:62ch;margin:12px 0 28px}
+h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:32px;margin:48px 0 4px}
+.sub{color:var(--page-mute);font-size:14px;margin-bottom:18px;max-width:70ch}
+.row{display:flex;gap:22px;overflow-x:auto;padding:6px 4px 18px;scroll-snap-type:x mandatory}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tokens i{font-style:normal;font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid color-mix(in srgb,var(--page-ink) 20%,transparent)}
+.tokens i b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+
+/* ===== Renk dünyaları ===== */
+[data-theme=gul]{--base:#d9cfcd;--b1:#d98f98;--b2:#f2c4bb;--b3:#8f7380;--b4:#efe3df;
+  --ink:#2a1a20;--mute:#5e4a52;--glass:rgba(255,255,255,.34);--glass-b:rgba(255,255,255,.62);
+  --cta:#2a1a20;--cta-t:#fff7f4;--acc:#b0455a;--acc-t:#fff;--chip:#fff;--bar:#2a1a20}
+[data-theme=nane]{--base:#e6f6e1;--b1:#b7f26b;--b2:#5fd9ac;--b3:#fff1a6;--b4:#a8e6ff;
+  --ink:#0f2a1f;--mute:#3f5e51;--glass:rgba(255,255,255,.42);--glass-b:rgba(255,255,255,.75);
+  --cta:#0f2a1f;--cta-t:#eaffd0;--acc:#c6f24a;--acc-t:#0f2a1f;--chip:#fff;--bar:#0f2a1f}
+[data-theme=gece]{--base:#0e0b22;--b1:#6d3df0;--b2:#e0457b;--b3:#14a6a3;--b4:#f0a35e;
+  --ink:#f6f2ff;--mute:#c4bbdc;--glass:rgba(255,255,255,.09);--glass-b:rgba(255,255,255,.22);
+  --cta:#f6f2ff;--cta-t:#1a1235;--acc:#ff7aa8;--acc-t:#1a1235;--chip:rgba(255,255,255,.14);--bar:#f6f2ff}
+
+/* ===== Telefon ===== */
+.phone{flex:0 0 288px;height:600px;border-radius:38px;position:relative;overflow:hidden;scroll-snap-align:start;
+  background:var(--base);color:var(--ink);box-shadow:0 0 0 7px #0b0b0d,0 24px 50px -18px rgba(0,0,0,.45)}
+.mesh{position:absolute;inset:0;
+  background:
+   radial-gradient(70% 45% at 8% 6%,var(--b1) 0,transparent 70%),
+   radial-gradient(60% 45% at 100% 22%,var(--b2) 0,transparent 68%),
+   radial-gradient(65% 50% at 85% 100%,var(--b3) 0,transparent 70%),
+   radial-gradient(55% 40% at 0% 78%,var(--b4) 0,transparent 70%);filter:saturate(1.05)}
+.grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.scr{position:absolute;inset:0;padding:46px 18px 18px;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:99px;background:#0b0b0d;z-index:3}
+.serif{font-family:'Cormorant Garamond',serif}
+.glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:22px;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--mute)}
+.spark{position:absolute;color:var(--ink);opacity:.85;font-size:18px;line-height:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:600;background:var(--chip);color:var(--ink);border:1px solid var(--glass-b)}
+.pill.acc{background:var(--acc);color:var(--acc-t);border-color:transparent}
+.cta{display:flex;justify-content:center;align-items:center;height:48px;border-radius:99px;background:var(--cta);color:var(--cta-t);font-weight:700;font-size:14px;margin-top:auto}
+.field{height:46px;border-radius:99px;padding:0 18px;display:flex;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+
+.owi{display:block;filter:drop-shadow(0 8px 14px rgba(20,60,20,.25))}
+.owi use{pointer-events:none}
+.owi-abs{position:absolute}
+/* Giriş */
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.ring{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.hero-t{font-size:50px;line-height:.9;font-weight:500;letter-spacing:-.02em;margin-top:34px}
+.hero-t em{font-weight:400}
+.tag{font-size:13px;color:var(--mute);margin:12px 0 84px;max-width:170px}
+.oval{position:absolute;right:-40px;top:236px;width:170px;height:230px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);transform:rotate(18deg)}
+.oval::after{content:"";position:absolute;inset:14px;border-radius:50%;
+  background:radial-gradient(60% 50% at 40% 30%,var(--b2),transparent 70%),radial-gradient(70% 60% at 70% 80%,var(--b3),var(--b1));opacity:.95}
+
+/* Sonuç */
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.bubble{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.big{padding:16px 16px 14px;margin-top:14px;position:relative;overflow:hidden}
+.score{font-size:76px;line-height:.85;font-weight:500;letter-spacing:-.03em}
+.score small{font-size:20px;font-weight:500;margin-left:2px}
+.city{font-size:32px;font-weight:600;line-height:1}
+.arch{position:absolute;right:12px;top:14px;width:70px;height:92px;border-radius:40px 40px 14px 14px;
+  background:radial-gradient(70% 50% at 40% 25%,var(--b2),transparent 70%),linear-gradient(160deg,var(--b1),var(--b3));border:1px solid var(--glass-b)}
+.bars{padding:12px 14px;margin-top:10px}
+.bar{margin-top:10px}.bar .l{display:flex;justify-content:space-between;font-size:11px;font-weight:600}
+.bar .t{height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin-top:5px}
+.bar .t span{display:block;height:100%;border-radius:9px;background:var(--bar)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mini{padding:10px 12px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.mini span{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600}
+.note{font-size:10px;color:var(--mute);text-align:center;margin-top:auto}
+
+/* Test */
+.prog{display:flex;gap:4px;margin-top:6px}.prog i{flex:1;height:4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 18%,transparent)}.prog i.on{background:var(--ink)}
+.q{font-size:30px;line-height:1.02;font-weight:500;margin:24px 0 18px;letter-spacing:-.01em;max-width:190px}
+.q em{font-weight:400}
+.opt{padding:13px 14px;font-size:13px;font-weight:500;margin-bottom:9px;display:flex;gap:10px;align-items:center}
+.opt b{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:10px;flex:none}
+.opt.sel{background:var(--cta);color:var(--cta-t);border-color:transparent}
+.opt.sel b{background:var(--acc);border-color:transparent;color:var(--acc-t)}
+
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:10px 12px;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--page-ink) 15%,transparent);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--page-mute)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <linearGradient id="og" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9ff7a"/><stop offset=".55" stop-color="#9be34a"/><stop offset="1" stop-color="#4fbf6a"/></linearGradient>
+ <symbol id="owi-body" viewBox="0 0 100 124">
+  <ellipse cx="50" cy="118" rx="20" ry="3.5" fill="#000" opacity=".16"/>
+  <path d="M50 112C50 112 14 72 14 46a36 36 0 1 1 72 0C86 72 50 112 50 112Z" fill="url(#og)"/>
+  <path d="M52 12C52 4 62 0 72 3c0 9-8 14-20 9Z" fill="#2f9e4f"/>
+  <ellipse cx="34" cy="26" rx="9" ry="5" transform="rotate(-35 34 26)" fill="#fff" opacity=".55"/>
+  <circle cx="31" cy="58" r="5.5" fill="#ffb59a" opacity=".75"/><circle cx="69" cy="58" r="5.5" fill="#ffb59a" opacity=".75"/>
+ </symbol>
+ <symbol id="owi-smile" viewBox="0 0 100 124">
+  <circle cx="38" cy="45" r="5.5" fill="#1d2a17"/><circle cx="62" cy="45" r="5.5" fill="#1d2a17"/>
+  <circle cx="40" cy="43" r="1.8" fill="#fff"/><circle cx="64" cy="43" r="1.8" fill="#fff"/>
+  <path d="M42 56q8 7 16 0" fill="none" stroke="#1d2a17" stroke-width="3" stroke-linecap="round"/>
+ </symbol>
+ <symbol id="owi-think" viewBox="0 0 100 124">
+  <circle cx="38" cy="43" r="5.5" fill="#1d2a17"/><circle cx="62" cy="43" r="5.5" fill="#1d2a17"/>
+  <circle cx="41" cy="40" r="1.8" fill="#fff"/><circle cx="65" cy="40" r="1.8" fill="#fff"/>
+  <path d="M43 59h14" stroke="#1d2a17" stroke-width="3" stroke-linecap="round"/>
+ </symbol>
+</defs></svg>
+<div class="wrap">
+<h1>Yön D · Aurora <span style="font-style:italic;font-weight:400">+ Owi</span></h1>
+<p class="lead">C'nin genç ve cesur tonu, iki referansınızdaki yoğun bulanık gradyan ve cam yüzeylerle birleşti. Kalın çerçeve ve sert gölge gitti. Yerine mesh gradyan, cam kartlar, zarif serif başlıklar ve ince halka/yıldız detayları geldi. Aşağıda aynı tasarım üç renk dünyasıyla var. Owi her renk dünyasında aynı kalan marka maskotu: girişte karşılıyor, testte düşünüyor, sonuçta öneriyi anlatıyor. Hangisi size yakınsa onu seçin ya da karıştırın.</p>
+
+<template id="screens">
+  <!-- 1 GİRİŞ -->
+  <div class="phone"><div class="mesh"></div><div class="grain"></div><div class="notch"></div>
+    <div class="oval"></div><svg class="owi owi-abs" style="right:14px;top:252px;width:92px;height:114px" viewBox="0 0 100 124"><use href="#owi-body"/><use href="#owi-smile"/></svg><div class="spark" style="right:34px;top:226px">✦</div><div class="spark" style="left:20px;top:300px;font-size:12px">✦</div>
+    <div class="scr">
+      <div class="logo"><div class="ring">✦</div>OwnWay</div>
+      <div class="hero-t serif">Kendine<br><em>uygun</em><br>yolu bul.</div>
+      <p class="tag">Kişiliğin, şehrin ve bütçen tek bir öneride buluşuyor.</p>
+      <div class="glass field">E-posta</div>
+      <div class="glass field">Şifre</div>
+      <div class="cta">Giriş yap</div>
+      <div class="note" style="margin:12px 0 0">Hesabın yok mu? <b>Kayıt ol</b></div>
+    </div></div>
+  <!-- 2 SONUÇ -->
+  <div class="phone"><div class="mesh"></div><div class="grain"></div><div class="notch"></div>
+    <div class="scr">
+      <div class="top"><div class="bubble glass">‹</div>Önerilerin<div class="bubble glass">↗</div></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:12px"><svg class="owi" style="width:34px;height:42px;flex:none" viewBox="0 0 100 124"><use href="#owi-body"/><use href="#owi-smile"/></svg><div class="glass" style="padding:8px 12px;font-size:11px;font-weight:500;border-radius:16px">Bu şehir sana yakışıyor! Nedenini aşağıda gösteriyorum.</div></div>
+      <div class="glass big" style="margin-top:10px">
+        <svg class="owi owi-abs" style="right:10px;top:8px;width:58px;height:72px" viewBox="0 0 100 124"><use href="#owi-body"/><use href="#owi-smile"/></svg>
+        <div class="eyebrow">En uyumlu şehir</div>
+        <div class="city serif" style="margin-top:8px">İzmir</div>
+        <div class="score serif" style="margin-top:14px;font-size:62px">91<small>%</small></div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><span class="pill acc">Kültür</span><span class="pill">Bütçeye yakın</span></div>
+      </div>
+      <div class="glass bars">
+        <div class="eyebrow">Bu skor nasıl çıktı?</div>
+        <div class="bar"><div class="l"><span>Kişilik · %50</span><span>88</span></div><div class="t"><span style="width:88%"></span></div></div>
+        <div class="bar"><div class="l"><span>Şehir ve bütçe · %30</span><span>94</span></div><div class="t"><span style="width:94%"></span></div></div>
+        <div class="bar"><div class="l"><span>Akademik · %20</span><span>76</span></div><div class="t"><span style="width:76%"></span></div></div>
+      </div>
+      <div class="two"><div class="glass mini">Zonguldak<span>%86</span></div><div class="glass mini">Ankara<span>%82</span></div></div>
+      <div class="note">Bu bir öneridir. Nihai karar sana ait.</div>
+    </div></div>
+  <!-- 3 TEST -->
+  <div class="phone"><div class="mesh"></div><div class="grain"></div><div class="notch"></div>
+    <svg class="owi owi-abs" style="right:14px;top:112px;width:60px;height:74px" viewBox="0 0 100 124"><use href="#owi-body"/><use href="#owi-think"/></svg><div class="spark" style="right:70px;top:106px;font-size:14px">?</div>
+    <div class="scr">
+      <div class="top"><div class="bubble glass">✕</div><span class="eyebrow">Soru 7 / 12</span><span style="width:30px"></span></div>
+      <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="q serif">Hafta sonu <em>planın</em> ne olurdu?</div>
+      <div class="glass opt"><b>A</b>Müze ve sergi gezmek</div>
+      <div class="glass opt sel"><b>B</b>Doğada uzun bir yürüyüş</div>
+      <div class="glass opt"><b>C</b>Arkadaşlarla konsere gitmek</div>
+      <div class="glass opt"><b>D</b>Yeni açılan mekânı keşfetmek</div>
+      <div class="cta">Devam</div>
+    </div></div>
+</template>
+
+<h2>D1 · Gül Dumanı</h2>
+<p class="sub">Referans görseldeki duman rengi: gül, mauve ve gri. Zarif, sakin, premium. Stres azaltıcı hissi en güçlü olan.</p>
+<div class="tokens"><i><b style="background:#d98f98"></b>#D98F98</i><i><b style="background:#f2c4bb"></b>#F2C4BB</i><i><b style="background:#8f7380"></b>#8F7380</i><i><b style="background:#2a1a20"></b>mürekkep #2A1A20</i><i><b style="background:#b0455a"></b>vurgu #B0455A</i></div>
+<div class="row" data-theme="gul"></div>
+
+<h2>D2 · Nane Aurora</h2>
+<p class="sub">Sizin Nane Cam renklerinizin yoğun gradyan hali: limon, nane, gökyüzü mavisi. En taze ve en "genç" olan.</p>
+<div class="tokens"><i><b style="background:#b7f26b"></b>#B7F26B</i><i><b style="background:#5fd9ac"></b>#5FD9AC</i><i><b style="background:#a8e6ff"></b>#A8E6FF</i><i><b style="background:#0f2a1f"></b>mürekkep #0F2A1F</i><i><b style="background:#c6f24a"></b>vurgu #C6F24A</i></div>
+<div class="row" data-theme="nane"></div>
+
+<h2>D3 · Gece Aurora</h2>
+<p class="sub">Koyu zeminde mor, pembe, turkuaz ve şeftali ışıkları. Akşam kullanımı ve koyu mod için; en dramatik olan.</p>
+<div class="tokens"><i><b style="background:#6d3df0"></b>#6D3DF0</i><i><b style="background:#e0457b"></b>#E0457B</i><i><b style="background:#14a6a3"></b>#14A6A3</i><i><b style="background:#f6f2ff"></b>metin #F6F2FF</i><i><b style="background:#ff7aa8"></b>vurgu #FF7AA8</i></div>
+<div class="row" data-theme="gece"></div>
+
+<h2>Uygulama notları</h2>
+<table>
+<tr><th>Unsur</th><th>React Native'de karşılığı</th></tr>
+<tr><td>Mesh gradyan zemin</td><td>3–4 bulanık daire (<code>expo-linear-gradient</code> + <code>expo-blur</code>) tek bir <code>MeshBackground</code> bileşeninde. Animasyonlu yavaş kayma ekleyebiliriz.</td></tr>
+<tr><td>Cam kartlar</td><td><code>BlurView</code> + yarı saydam beyaz + ince çerçeve. Android'de bulanıklık pahalı olduğundan eski cihazlarda düz yarı saydam renge düşeriz.</td></tr>
+<tr><td>Serif başlıklar</td><td>Cormorant Garamond, <code>expo-font</code> ile. Büyük başlıkta kullanılır, küçük metinde Plus Jakarta Sans.</td></tr>
+<tr><td>Oval, kemer, yıldız</td><td>Basit <code>View</code> kenar yuvarlama ve SVG. Şehir kartlarında oval çerçeve içinde şehir fotoğrafı da olabilir.</td></tr>
+<tr><td>Kontrast</td><td>Metinler her zaman cam yüzey üzerinde koyu mürekkep (açık temalar) veya açık metin (gece). Gradyanın üstüne doğrudan küçük metin koymuyoruz. Resmî AA ölçümünü uygulamada ayrıca yapacağız.</td></tr>
+</table>
+</div>
+<script>
+const t=document.getElementById('screens');
+document.querySelectorAll('.row').forEach(r=>r.appendChild(t.content.cloneNode(true)));
+</script>
+</body>
+</html>

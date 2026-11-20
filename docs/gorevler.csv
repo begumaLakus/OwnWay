@@ -1,0 +1,55 @@
+ID,Sahip,Görev,Öncelik,Gün,Sprint,Bağımlılık
+B1,Begüm,Model tasarım kararı (50/30/20) yazılı belge,P0,2,S0,
+B2,Begüm,User_Profile'a exam_rank ve exam_type + migration,P0,1,S1,N1
+B3,Begüm,Akademik uygunluk skoru (sürekli fonksiyon) + test,P0,3,S2,B2
+B4,Begüm,Kişilik-bölüm uyumu (RIASEC kodu); meslek adı eşleşmesini kaldır,P0,4,S2,N5
+B5,Begüm,Tek öneri servisi; Öklid yolunu sil; GET yan etkisiz,P0,3,S2,B3
+B6,Begüm,Faktör bazlı açıklama (breakdown),P1,2,S3,B5
+B7,Begüm,Geri bildirim modeli + yeniden ağırlıklandırma,P1,4,S3,B5
+B8,Begüm,Kullanıcı ağırlık kaydırıcıları API,P2,2,S4,B5
+B9,Begüm,Teknik liderlik / PR inceleme / v1.0 etiketi,P0,0,S0-S5,
+B10,Begüm,Sonuç raporu: Yöntem ve Algoritma,P0,2,S6,
+B11,Begüm,Bildiri taslağı (Nisa ile),P1,3,S5-S6,N10
+M1,Melike,Güvenlik paketi (JWT secret/expiry/rate-limit/helmet/CORS),P0,3,S1,
+M2,Melike,password_hash yanıtlardan çıkar; sızıntı denetimi,P0,1,S0,
+M3,Melike,Rol enum + admin seed .env + istemci admin kontrolü kaldır,P0,1,S1,
+M4,Melike,KVKK API (consents; silme; dışa aktarma),P0,3,S1,
+M5,Melike,Zod doğrulama tüm uçlar + tek hata biçimi,P1,3,S2,
+M6,Melike,Test altyapısı (auth/user/admin/öneri) kapsama >=70,P0,5,S1-S3,
+M7,Melike,GitHub Actions CI + .env.example + README,P0,2,S1,
+M8,Melike,Postman koleksiyonu + OpenAPI,P0,2,S2,
+M9,Melike,Tercih Listesi backend + PDF üretimi,P0,4,S3,
+M10,Melike,Deploy (API) + /health + Neon yedek,P0,2,S4,M7
+M11,Melike,Yük testi (k6) + DB indeksleri,P1,2,S4,M10
+M12,Melike,Sonuç raporu: Güvenlik KVKK hukuk test,P0,2,S6,
+M13,Melike,Etik kurul dosyası hazırlığı (Şeyma ile),P0,2,S0,
+N1,Nisa,Canlı DB - schema.prisma senkronu + ER diyagramı,P0,2,S0,
+N2,Nisa,ETL depoya + kaynak/yöntem belgesi,P0,3,S1,
+N3,Nisa,Şehir kapsamı 7 -> en az 30 (hedef 81),P0,8,S1-S3,N2
+N4,Nisa,Şehir skor metodolojisi + barınma/ulaşım göstergeleri,P0,5,S2,N2
+N5,Nisa,Bölümlere Holland (RIASEC) kodu etiketleme,P0,5,S2,
+N6,Nisa,Akademik kadro verisi (veya gerekçeli sapma),P2,3,S3,N3
+N7,Nisa,Taban sıralama güncelleme süreci belgesi,P1,1,S3,
+N8,Nisa,Değerlendirme tasarımı (SUS; Cronbach alfa; analiz betikleri),P0,4,S4,
+N9,Nisa,Pilot yürütme ve analiz (etik onay sonrası),P0,6,S4-S5,M13
+N10,Nisa,'%94 doğruluk' iddiasının gerçek metrikle yeniden hesabı,P1,2,S5,N9
+N11,Nisa,Sonuç raporu: Veri ve Bulgular,P0,3,S6,N9
+N12,Nisa,Şehir karşılaştırma ekranı desteği (Şeyma ile),P2,3,S4,
+S1,Şeyma,API_URL ortam değişkeni + Google Maps anahtarı,P0,1,S1,
+S2,Şeyma,KVKK ekranları (aydınlatma + açık rıza + silme),P0,3,S1,M4
+S3,Şeyma,'Bu bir öneridir' uyarıları + motive edici dil,P1,1,S1,
+S4,Şeyma,App.js bölme + gerçek navigasyon + ProfileScreen parçalama,P1,5,S1-S2,
+S5,Şeyma,Bozuk admin ekranı + hata/yükleme/boş durumlar,P1,2,S2,
+S6,Şeyma,Big Five kısa test ekranı + çok adımlı tanılama,P0,3,S2,
+S7,Şeyma,Öneri ekranı: faktör dökümü + geri bildirim butonları,P0,4,S3,B6
+S8,Şeyma,Tercih Listesi modülü + PDF indir/paylaş,P0,5,S3,M9
+S9,Şeyma,Erişilebilirlik kontrolü + UX iyileştirme,P2,2,S4,
+S10,Şeyma,EAS Build (APK) + demo videosu,P0,2,S4,M10
+S11,Şeyma,Figma arşivi + tasarım-uygulama karşılaştırma,P1,2,S2,
+S12,Şeyma,Etik kurul başvurusu (başvuru sahibi) + danışman onayı,P0,1,S0,M13
+S13,Şeyma,Kanıt dosyası (Çalışma Takvimi A-E),P0,3,S5-S6,
+S14,Şeyma,TÜBİTAK sistem teslimi,P0,2,S6,
+O1,Hepsi,Kurulum günü: repo çalıştırma,P0,1,S0,
+O2,Hepsi,Haftalık demo ve board güncelleme,P1,0,S0-S6,
+O3,Hepsi,Sonuç raporu giriş/özet/literatür/sapma,P0,3,S6,
+O4,Hepsi,Pilot katılımcı bulma,P1,3,S4,
